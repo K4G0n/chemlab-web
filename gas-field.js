@@ -154,7 +154,10 @@ export class GasField {
           const targetX = x + (Math.abs(velocity.x) >= Math.abs(velocity.y) ? Math.sign(velocity.x) : 0);
           const targetY = y + (Math.abs(velocity.y) > Math.abs(velocity.x) ? Math.sign(velocity.y) : 0);
           if (targetX < 0 || targetX >= this.columns || targetY < 0 || targetY >= this.rows) continue;
-          const advected = Math.min(amount, amount * Math.min(.4, magnitude / this.cellSize * .15 * Math.max(0, dt)));
+          // The background atmosphere resists bulk fan transport. This is an
+          // educational drag term, not a calibrated fluid-dynamics model.
+          const atmosphericDrag = airEnabled ? .5 : 1;
+          const advected = Math.min(amount, amount * Math.min(.4, magnitude / this.cellSize * .15 * Math.max(0, dt)) * atmosphericDrag);
           if (advected > 0) { change(x, y, id, -advected); change(targetX, targetY, id, advected); }
           break;
         }

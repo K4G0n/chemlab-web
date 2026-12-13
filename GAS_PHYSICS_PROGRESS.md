@@ -20,7 +20,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - [x] Begin normal-mode migration with a conserved grid/cloud data model. One normal-mode gas spawn deposits exactly 1.000 mol in `GasField`; cells serialize one shared amount instead of four duplicate Matter bodies.
 - [x] Render normal-mode grid cells with concentration-dependent opacity and no selectable gas spheres. Quantum-mode gas spawning remains microscopic for this incremental slice.
 - [x] Preserve one gas spawn as exactly 1.000 mol in the gas model.
-- [x] Add basic vacuum spreading and Air-enabled mass-dependent buoyancy in the field. Temperature scaling and enabled local fan advection are in the field model; atmospheric drag is not yet integrated.
+- [x] Add basic vacuum spreading and Air-enabled mass-dependent buoyancy in the field. Temperature scaling, atmospheric fan-drag attenuation, and enabled local fan advection are in the field model.
 - [x] Migrate save/load and HUD paths for the field and Air state. Inspector and direct manipulation for gas cells remain intentionally unavailable.
 - [ ] Adapt gas reactions to consume cloud quantities exactly once.
 
@@ -43,11 +43,11 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Latest verified batch
 
-- TDD RED: added a failing field test showing that an enabled local fan must move only a nearby conserved cloud while leaving an out-of-range cloud unchanged; it failed before fan advection existed.
-- TDD GREEN: the fan now supplies a local, angle-aware grid velocity to normal-mode gas. Advection transfers cell quantities without creating or losing moles; disabled fans supply no flow.
-- Tests: focused `node --test tests/gas-field.test.mjs tests/ui-behaviors.test.mjs` passed (8 tests); full `node --test tests/*.test.mjs` passed (158 tests).
-- Browser on a fresh local origin: spawned the live Airflow fan, then deposited Hydrogen inside its enabled radius. The HUD remained `1.000 mol GAS`; the Save snapshot after two seconds retained `0.999999996196039 mol` and showed its center at x `570.6171529661933` from an x=440 deposit, with the fan enabled at x=500. This confirms the published runtime transport path rather than a field-only test.
+- TDD RED: added a failing field test requiring an Air-enabled atmosphere to attenuate a fan-driven neutral gas cloud relative to vacuum while conserving every mole. It failed before atmospheric drag was introduced.
+- TDD GREEN: Air now applies a documented, visibly educational drag multiplier to fan advection only; the field remains conserved and vacuum behavior remains unchanged.
+- Tests: focused `node --test tests/gas-field.test.mjs tests/ui-behaviors.test.mjs` passed (9 tests); full `node --test tests/*.test.mjs` passed (159 tests). Module-grammar syntax checks for `gas-field.js` and `game.js`, plus `git diff --check`, passed.
+- Browser on a fresh local origin: enabled Air, placed and enabled the live Airflow fan, then spawned Nitrogen inside its airflow radius. The public Save snapshot after two seconds persisted `airEnabled:true`, an enabled fan, and `0.9999999942679929 mol` of N across 269 field cells (rounding only), centered at x `514.2181073252842`, y `246.37085341686932`. This exercises actual Air state, live field transport, and persistence rather than only field-unit behavior.
 
 ## Exact next step
 
-Write and run a failing field test for the remaining atmosphere-dependent drag behavior, then implement the smallest conserved field rule. Keep gas reactions out of that batch until transport is complete.
+Write and run a failing test for field-gas reaction consumption before adapting the runtime reaction path. The test must prove a supported contact consumes each cloud quantity exactly once and records only the declared stoichiometric extent; keep catalog curation out of the batch.

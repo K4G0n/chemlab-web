@@ -75,3 +75,25 @@ test('an enabled local fan advects a conserved gas cloud only within its airflow
   assert.equal(Number(field.totalMoles('H2').toFixed(12)), 1);
   assert.equal(Number(field.totalMoles('He').toFixed(12)), 1);
 });
+
+test('air drag attenuates fan transport while retaining every mole in the field', () => {
+  const stepWithAir = airEnabled => {
+    const field = new GasField({ minX:0, minY:0, maxX:200, maxY:100, cellSize:10 });
+    field.deposit('N2', 50, 50, 1);
+    field.step({
+      dt:1,
+      temperatureK:293,
+      airEnabled,
+      species:{ N2:{ diffusion:0, molarMass:28.97 } },
+      fans:[{ x:50, y:50, radius:40, velocity:{ x:30, y:0 } }]
+    });
+    return field;
+  };
+  const vacuum = stepWithAir(false);
+  const atmosphere = stepWithAir(true);
+
+  assert.ok(atmosphere.centerOfMass('N2').x > 55);
+  assert.ok(atmosphere.centerOfMass('N2').x < vacuum.centerOfMass('N2').x);
+  assert.equal(Number(atmosphere.totalMoles('N2').toFixed(12)), 1);
+  assert.equal(Number(vacuum.totalMoles('N2').toFixed(12)), 1);
+});
