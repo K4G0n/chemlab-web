@@ -25,6 +25,7 @@ export const COMPOUNDS = [
   compound('O2','Oxygen','O₂','Atmospheric gases','gas',{formulaAscii:'O2',density:.001429,color:'#89e8ff'}),
   compound('N2','Nitrogen','N₂','Atmospheric gases','gas',{formulaAscii:'N2',density:.001251,color:'#a6bcff'}),
   compound('H2','Hydrogen','H₂','Reaction products','gas',{formulaAscii:'H2',density:.0000899,color:'#e8fbff'}),
+  compound('F2','Fluorine','F₂','Halogen chemistry','gas',{formulaAscii:'F2',density:.001696,color:'#f0f7a2',description:'Fluorine is represented only as a conserved educational gas-field sample; this sandbox provides no preparation or handling guidance.'}),
   compound('CO2','Carbon dioxide','CO₂','Atmospheric gases','gas',{formulaAscii:'CO2',density:.001977,color:'#b9d2df'}),
   compound('CO','Carbon monoxide','CO','Atmospheric gases','gas'),
   compound('NO2','Nitrogen dioxide','NO₂','Nitrogen chemistry','gas',{formulaAscii:'NO2',color:'#c99a72',description:'Nitrogen dioxide is available as a tracked gaseous product in curated educational thermal-decomposition simulations.'}),

@@ -26,9 +26,9 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Validated gas count
 
-- Researched: 5 / 100 for the new registry.
-- Implemented in the new system: 5 / 100.
-- Fully browser-tested in the new system: 5 / 100.
+- Researched: 10 / 100 for the new registry.
+- Implemented in the new system: 10 / 100.
+- Fully browser-tested in the new system: 10 / 100.
 
 ## Known legacy limitations
 
@@ -42,6 +42,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 - NIST Chemistry WebBook phase data, first curated noble-gas batch: helium (CAS 7440-59-7), neon (7440-01-9), argon (7440-37-1), krypton (7439-90-9), and xenon (7440-63-3). The registry records a normal boiling point below 293 K for Ne/Ar/Kr/Xe and helium's critical point below 293 K, which establishes that each is gaseous at the sandbox's 293 K default.
 - `gas-registry.js` keeps those reference values separate from its explicitly educational bounded diffusion coefficient.
+- NIST Chemistry WebBook phase data, second molecular-gas batch: hydrogen (CAS 1333-74-0), nitrogen (7727-37-9), oxygen (7782-44-7), fluorine (7782-41-4), and chlorine (7782-50-5). Each record's normal boiling point is below 293 K; `F2` was added as an explicit gas-catalog record so every batch identity is spawnable.
 
 ## Latest verified batch
 
@@ -53,7 +54,11 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - TDD GREEN: a field reaction plans from the local cloud only, consumes the planned gas coefficient exactly once, applies the matching ledger-component remainder, emits ledger-backed products, and records the existing notebook format. A 0.010 mol minimum reaction extent prevents diffused traces from repeatedly creating tiny bodies.
 - Tests: focused `node --test tests/field-reactions.test.mjs tests/gas-field.test.mjs` passed (10 tests); full `node --test tests/*.test.mjs` passed (163 tests). Module-grammar syntax checks for `game.js` and `field-reactions.js`, plus `git diff --check`, passed.
 - Browser on a fresh local origin: used the visible Compounds catalog and E-to-spawn input to place CO₂ and BaO at the same canvas location. The reaction toast reported `BaO + CO₂ → BaCO₃`; Save captured one BaCO3 body at `0.9999999999999999 mol` and `0` gas moles. This validates normal-mode runtime cloud consumption rather than only the pure planner.
+- TDD RED: added the second-batch registry/catalog test and ran it before implementation; it failed because the batch was absent. After adding the five records, the original first-batch assertion exposed its full-registry assumption and was corrected to assert only its owned batch.
+- TDD GREEN: added NIST-backed H₂, N₂, O₂, F₂, and Cl₂ profiles. Added the missing F₂ compound catalog item, allowing all five molecular identities to spawn as conserved normal-mode field gas. The bounded coefficients are explicitly educational simulation values.
+- Tests: focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (11 tests); full `node --test tests/*.test.mjs` passed (167 tests). `node --check gas-registry.js`, `node --check chemistry.js`, `node --input-type=module --check < game.js`, and `git diff --check` passed.
+- Browser on a fresh local origin: used the visible Compounds catalog and cursor-accurate E-to-spawn input to place H₂, N₂, O₂, F₂, and Cl₂ in Normal Mode. The saved snapshot recorded Air OFF, `0` Matter bodies, exactly `1.000 mol` for each field identity, and `5.000 mol` total across four diffusing cells. This validates that one spawn per curated gas is conserved cloud quantity rather than duplicated spheres.
 
 ## Exact next step
 
-Curate a second source-backed batch of five unique room-temperature gas species, excluding existing duplicate identities and retaining the same field-profile/browser-spawn checks before increasing the count.
+Curate a third source-backed batch of five unique room-temperature gas species that already have a valid, non-duplicated catalog identity, then repeat the registry, field-profile, and browser-spawn checks before increasing the count.
