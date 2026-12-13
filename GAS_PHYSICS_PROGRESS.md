@@ -22,7 +22,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - [x] Preserve one gas spawn as exactly 1.000 mol in the gas model.
 - [x] Add basic vacuum spreading and Air-enabled mass-dependent buoyancy in the field. Temperature scaling, atmospheric fan-drag attenuation, and enabled local fan advection are in the field model.
 - [x] Migrate save/load and HUD paths for the field and Air state. Inspector and direct manipulation for gas cells remain intentionally unavailable.
-- [ ] Adapt gas reactions to consume cloud quantities exactly once.
+- [x] Adapt normal-mode field gas reactions to consume overlapping cloud quantities exactly once. The first runtime slice handles data-backed binary gas + material-ledger rules, preserves non-reacting ledger components, creates tracked products, and writes ordinary notebook events. Trace overlaps below 0.010 mol stay inert to prevent a diffused tail from producing unbounded microscopic products.
 
 ## Validated gas count
 
@@ -33,7 +33,8 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 ## Known legacy limitations
 
 - Existing saved scenes with legacy Matter gas spheres retain their old representation; only new normal-mode gas spawns use the field.
-- Field gas does not yet participate in reactions, fan flow, phase changes, tools, or direct selection/inspection.
+- Field gas has no direct selection/inspection or dedicated local-temperature control.
+- Only binary gas + material-ledger rules have been migrated in this first reaction slice; unary gas-field reactions and simultaneous multi-gas cloud reactions remain out of scope.
 - Compound gas molar masses have not yet been curated for Air buoyancy; element gases use parsed atomic masses.
 - The existing Matter gas contact paths still serve quantum-mode particles and legacy scenes.
 
@@ -43,11 +44,11 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Latest verified batch
 
-- TDD RED: added a failing field test requiring an Air-enabled atmosphere to attenuate a fan-driven neutral gas cloud relative to vacuum while conserving every mole. It failed before atmospheric drag was introduced.
-- TDD GREEN: Air now applies a documented, visibly educational drag multiplier to fan advection only; the field remains conserved and vacuum behavior remains unchanged.
-- Tests: focused `node --test tests/gas-field.test.mjs tests/ui-behaviors.test.mjs` passed (9 tests); full `node --test tests/*.test.mjs` passed (159 tests). Module-grammar syntax checks for `gas-field.js` and `game.js`, plus `git diff --check`, passed.
-- Browser on a fresh local origin: enabled Air, placed and enabled the live Airflow fan, then spawned Nitrogen inside its airflow radius. The public Save snapshot after two seconds persisted `airEnabled:true`, an enabled fan, and `0.9999999942679929 mol` of N across 269 field cells (rounding only), centered at x `514.2181073252842`, y `246.37085341686932`. This exercises actual Air state, live field transport, and persistence rather than only field-unit behavior.
+- TDD RED: added a failing runtime-commit test for local field-gas consumption; the test initially failed because `executeFieldGasReaction` did not exist. Added a second RED test after browser playtesting exposed microscopic tail products; it failed until trace overlaps were explicitly made inert.
+- TDD GREEN: a field reaction plans from the local cloud only, consumes the planned gas coefficient exactly once, applies the matching ledger-component remainder, emits ledger-backed products, and records the existing notebook format. A 0.010 mol minimum reaction extent prevents diffused traces from repeatedly creating tiny bodies.
+- Tests: focused `node --test tests/field-reactions.test.mjs tests/gas-field.test.mjs` passed (10 tests); full `node --test tests/*.test.mjs` passed (163 tests). Module-grammar syntax checks for `game.js` and `field-reactions.js`, plus `git diff --check`, passed.
+- Browser on a fresh local origin: used the visible Compounds catalog and E-to-spawn input to place CO₂ and BaO at the same canvas location. The reaction toast reported `BaO + CO₂ → BaCO₃`; Save captured one BaCO3 body at `0.9999999999999999 mol` and `0` gas moles. This validates normal-mode runtime cloud consumption rather than only the pure planner.
 
 ## Exact next step
 
-Write and run a failing test for field-gas reaction consumption before adapting the runtime reaction path. The test must prove a supported contact consumes each cloud quantity exactly once and records only the declared stoichiometric extent; keep catalog curation out of the batch.
+Curate the first source-backed batch of five unique, valid room-temperature gas species for the new registry, excluding existing duplicate identities; add their material records and browser-test normal-mode field spawning before counting them.

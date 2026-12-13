@@ -97,3 +97,16 @@ test('air drag attenuates fan transport while retaining every mole in the field'
   assert.equal(Number(atmosphere.totalMoles('N2').toFixed(12)), 1);
   assert.equal(Number(vacuum.totalMoles('N2').toFixed(12)), 1);
 });
+
+test('localized field consumption withdraws a nearby gas quantity exactly once without touching remote cloud cells', () => {
+  const field = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });
+  field.deposit('CO2', 15, 15, .25);
+  field.deposit('CO2', 25, 15, .15);
+  field.deposit('CO2', 85, 85, .60);
+
+  assert.equal(field.consumeWithinRadius('CO2', 20, 20, 20, 1), .4);
+  assert.equal(Number(field.totalMoles('CO2').toFixed(12)), .6);
+  assert.equal(field.consumeWithinRadius('CO2', 20, 20, 20, 1), 0);
+  assert.equal(Number(field.totalMoles('CO2').toFixed(12)), .6);
+  assert.equal(field.activeCells('CO2').length, 1);
+});

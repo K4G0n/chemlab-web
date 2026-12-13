@@ -108,6 +108,23 @@ export class GasField {
     return total > 0 ? { x:x / total, y:y / total } : null;
   }
 
+  consumeWithinRadius(speciesId, centerX, centerY, radius, maximumAmount) {
+    let remaining = Math.max(0, Number(maximumAmount) || 0);
+    const radiusSquared = Math.max(0, Number(radius) || 0) ** 2;
+    let consumed = 0;
+    for (const entry of this.activeCells(speciesId)) {
+      if (remaining <= 1e-12) break;
+      const point = this.pointForCell(entry.x, entry.y);
+      const dx = point.x - centerX, dy = point.y - centerY;
+      if (dx * dx + dy * dy > radiusSquared) continue;
+      const amount = Math.min(entry.amount, remaining);
+      this.add(entry.x, entry.y, speciesId, -amount);
+      consumed += amount;
+      remaining -= amount;
+    }
+    return consumed;
+  }
+
   neighbors(x, y) {
     return [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]
       .filter(([nx, ny]) => nx >= 0 && nx < this.columns && ny >= 0 && ny < this.rows);
