@@ -6,6 +6,7 @@ import { heldDragPosition, heldDragRotation, shouldReleaseHeldDrag } from './int
 import { labelLayout, normalSpawnCount, normalizedControlValue } from './ui-behaviors.js';
 import { GasField, createEnvironment, restoreEnvironment, serializeEnvironment, setAirEnabled } from './gas-field.js';
 import { executeFieldGasReaction } from './field-reactions.js';
+import { fieldGasProfile } from './gas-registry.js';
 
 const { Engine, World, Bodies, Body, Composite, Constraint, Events, Query, Sleeping } = window.Matter;
 const canvas = document.querySelector('#playground');
@@ -100,7 +101,7 @@ function processCollisions(ev){const samples=D.bodies.filter(body=>body.plugin?.
 Events.on(engine,'collisionStart',processCollisions);
 Events.on(engine,'collisionActive',processCollisions);
 function drawGround(){ctx.fillStyle='#0b2031';ctx.fillRect(-2000,340,5000,60);ctx.fillStyle='#1f5365';ctx.fillRect(-2000,340,5000,4);ctx.fillStyle='#7396a4';ctx.font=`10px ui-monospace`;ctx.fillText('PHYSICAL GROUND',16,360)}
-function gasProfiles(){const profiles={};for(const cell of D.gasField.activeCells())for(const id of Object.keys(cell.species)){const item=materialItem(id);if(item)profiles[id]={ molarMass:gasMolarMass(item) }}return profiles}
+function gasProfiles(){const profiles={};for(const cell of D.gasField.activeCells())for(const id of Object.keys(cell.species)){const item=materialItem(id);if(item)profiles[id]=fieldGasProfile(id,{molarMass:gasMolarMass(item),diffusion:materialProfile({...item.data,state:'gas'}).diffusion})}return profiles}
 function activeGasFans(){return D.bodies.filter(body=>body.plugin.sample.item.data.id==='fan'&&body.plugin.sample.heaterOn).map(body=>({x:body.position.x,y:body.position.y,radius:95,velocity:{x:120*Math.cos(body.angle),y:120*Math.sin(body.angle)}}))}
 function drawGasField(){for(const cell of D.gasField.activeCells()){const point=D.gasField.pointForCell(cell.x,cell.y);for(const [id,amount] of Object.entries(cell.species)){const item=materialItem(id),alpha=Math.min(.72,.08+Math.sqrt(amount)*.5);ctx.fillStyle=item?colorFor(item,'gas'):'#d8faff';ctx.globalAlpha=alpha;ctx.fillRect(point.x-D.gasField.cellSize/2,point.y-D.gasField.cellSize/2,D.gasField.cellSize,D.gasField.cellSize)}}ctx.globalAlpha=1}
 function drawGrid(){if(!D.grid)return;ctx.strokeStyle='#15334a';ctx.lineWidth=1/D.camera.zoom;const step=50;const left=(-D.camera.x)/D.camera.zoom-100,right=(innerWidth-D.camera.x)/D.camera.zoom+100,top=(-D.camera.y)/D.camera.zoom-100,bottom=(innerHeight-D.camera.y)/D.camera.zoom+100;for(let x=Math.floor(left/step)*step;x<right;x+=step){ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke()}for(let y=Math.floor(top/step)*step;y<bottom;y+=step){ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke()}}
