@@ -18,7 +18,12 @@ export const CURATED_ROOM_TEMPERATURE_GASES = Object.freeze([
   { id:'CO', name:'Carbon monoxide', formula:'CO', state:'gas', molarMass:28.0101, phaseLimitKind:'normal boiling point', phaseLimitK:81.63, diffusion:.17, source:`${NIST}C630080&Mask=5` },
   { id:'CH4', name:'Methane', formula:'CH₄', state:'gas', molarMass:16.0425, phaseLimitKind:'normal boiling point', phaseLimitK:111, diffusion:.20, source:`${NIST}C74828&Mask=5` },
   { id:'C2H4', name:'Ethene', formula:'C₂H₄', state:'gas', molarMass:28.0532, phaseLimitKind:'normal boiling point', phaseLimitK:169, diffusion:.16, source:`${NIST}C74851&Mask=5` },
-  { id:'C2H6', name:'Ethane', formula:'C₂H₆', state:'gas', molarMass:30.069, phaseLimitKind:'normal boiling point', phaseLimitK:184.6, diffusion:.15, source:`${NIST}C74840&Mask=5` }
+  { id:'C2H6', name:'Ethane', formula:'C₂H₆', state:'gas', molarMass:30.069, phaseLimitKind:'normal boiling point', phaseLimitK:184.6, diffusion:.15, source:`${NIST}C74840&Mask=5` },
+  { id:'CO2', name:'Carbon dioxide', formula:'CO₂', state:'gas', molarMass:44.0095, phaseLimitKind:'triple point', phaseLimitK:216.58, diffusion:.12, source:`${NIST}C124389&Mask=5` },
+  { id:'SO2', name:'Sulfur dioxide', formula:'SO₂', state:'gas', molarMass:64.064, phaseLimitKind:'normal boiling point', phaseLimitK:263, diffusion:.10, source:`${NIST}C7446095&Mask=5` },
+  { id:'H2S', name:'Hydrogen sulfide', formula:'H₂S', state:'gas', molarMass:34.081, phaseLimitKind:'normal boiling point', phaseLimitK:212.87, diffusion:.15, source:`${NIST}C7783064&Mask=5` },
+  { id:'N2O', name:'Nitrous oxide', formula:'N₂O', state:'gas', molarMass:44.0128, phaseLimitKind:'normal boiling point', phaseLimitK:184.7, diffusion:.12, source:`${NIST}C10024972&Mask=5` },
+  { id:'C2H2', name:'Acetylene', formula:'C₂H₂', state:'gas', molarMass:26.0373, phaseLimitKind:'normal boiling point', phaseLimitK:189, diffusion:.17, source:`${NIST}C74862&Mask=5` }
 ]);
 
 const GAS_BY_ID = new Map(CURATED_ROOM_TEMPERATURE_GASES.map(gas => [gas.id, gas]));

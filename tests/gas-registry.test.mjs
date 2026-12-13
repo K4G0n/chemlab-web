@@ -32,9 +32,9 @@ test('second curated gas batch contains five distinct catalog gas molecules with
 });
 
 test('third curated gas batch contains five distinct existing catalog gases with NIST boiling-point evidence', () => {
-  const batch = CURATED_ROOM_TEMPERATURE_GASES.slice(10);
+  const batch = CURATED_ROOM_TEMPERATURE_GASES.slice(10, 15);
   assert.deepEqual(batch.map(gas => gas.id), ['NH3', 'CO', 'CH4', 'C2H4', 'C2H6']);
-  assert.equal(new Set(CURATED_ROOM_TEMPERATURE_GASES.map(gas => gas.id)).size, 15);
+  assert.equal(new Set(batch.map(gas => gas.id)).size, 5);
   for (const gas of batch) {
     assert.equal(gas.state, 'gas');
     assert.equal(gas.phaseLimitKind, 'normal boiling point');
@@ -46,6 +46,21 @@ test('third curated gas batch contains five distinct existing catalog gases with
   assert.equal(batch.find(gas => gas.id === 'CH4').phaseLimitK, 111);
 });
 
+test('fourth curated gas batch adds five unique room-temperature field gases with NIST phase evidence', () => {
+  const batch = CURATED_ROOM_TEMPERATURE_GASES.slice(15, 20);
+  assert.deepEqual(batch.map(gas => gas.id), ['CO2', 'SO2', 'H2S', 'N2O', 'C2H2']);
+  assert.equal(new Set(CURATED_ROOM_TEMPERATURE_GASES.map(gas => gas.id)).size, 20);
+  for (const gas of batch) {
+    assert.equal(gas.state, 'gas');
+    assert.ok(gas.phaseLimitK < 293, `${gas.id} must be gaseous at 293 K`);
+    assert.ok(gas.molarMass > 0);
+    assert.match(gas.source, /^https:\/\/webbook\.nist\.gov\//);
+    assert.equal(COMPOUNDS.find(compound => compound.id === gas.id)?.state, 'gas');
+  }
+  assert.equal(batch.find(gas => gas.id === 'CO2').phaseLimitKind, 'triple point');
+  assert.equal(batch.find(gas => gas.id === 'C2H2').phaseLimitK, 189);
+});
+
 test('curated gas profiles supply the field with source-backed molar mass and bounded simulation diffusion', () => {
   const helium = gasRegistryProfile('He');
   const xenon = gasRegistryProfile('Xe');
@@ -54,10 +69,11 @@ test('curated gas profiles supply the field with source-backed molar mass and bo
   assert.equal(CURATED_ROOM_TEMPERATURE_GASES.find(gas => gas.id === 'Kr').phaseLimitK, 119.78);
   assert.equal(CURATED_ROOM_TEMPERATURE_GASES.find(gas => gas.id === 'Xe').phaseLimitK, 165.02);
   assert.ok(helium.diffusion > xenon.diffusion);
-  assert.equal(gasRegistryProfile('CO2'), null);
+  assert.deepEqual(gasRegistryProfile('CO2'), { molarMass:44.0095, diffusion:.12 });
+  assert.equal(gasRegistryProfile('NO2'), null);
 });
 
 test('field profile prefers curated values while retaining existing catalog gas fallbacks', () => {
   assert.deepEqual(fieldGasProfile('Ar', { molarMass:999, diffusion:.01 }), { molarMass:39.948, diffusion:.16 });
-  assert.deepEqual(fieldGasProfile('CO2', { molarMass:44.01, diffusion:.11 }), { molarMass:44.01, diffusion:.11 });
+  assert.deepEqual(fieldGasProfile('NO2', { molarMass:46.0055, diffusion:.11 }), { molarMass:46.0055, diffusion:.11 });
 });
