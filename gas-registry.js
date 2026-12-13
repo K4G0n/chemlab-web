@@ -28,7 +28,12 @@ export const CURATED_ROOM_TEMPERATURE_GASES = Object.freeze([
   { id:'SF6', name:'Sulfur hexafluoride', formula:'SF₆', state:'gas', molarMass:146.0554, phaseLimitKind:'normal boiling point', phaseLimitK:209.3, diffusion:.08, source:`${NIST}C2551624&Mask=5` },
   { id:'CF4', name:'Tetrafluoromethane', formula:'CF₄', state:'gas', molarMass:88.0043, phaseLimitKind:'normal boiling point', phaseLimitK:145.2, diffusion:.10, source:`${NIST}C75730&Mask=5` },
   { id:'NF3', name:'Nitrogen trifluoride', formula:'NF₃', state:'gas', molarMass:71.0019, phaseLimitKind:'normal boiling point', phaseLimitK:144, diffusion:.11, source:`${NIST}C7783542&Mask=5` },
-  { id:'CH3Cl', name:'Chloromethane', formula:'CH₃Cl', state:'gas', molarMass:50.4875, phaseLimitKind:'normal boiling point', phaseLimitK:248.9, diffusion:.12, source:`${NIST}C74873&Mask=5` }
+  { id:'CH3Cl', name:'Chloromethane', formula:'CH₃Cl', state:'gas', molarMass:50.4875, phaseLimitKind:'normal boiling point', phaseLimitK:248.9, diffusion:.12, source:`${NIST}C74873&Mask=5` },
+  { id:'BF3', name:'Boron trifluoride', formula:'BF₃', state:'gas', molarMass:67.806, phaseLimitKind:'normal boiling point', phaseLimitK:172.9, diffusion:.11, source:`${NIST}C7637072&Mask=4` },
+  { id:'BCl3', name:'Boron trichloride', formula:'BCl₃', state:'gas', molarMass:117.17, phaseLimitKind:'normal boiling point', phaseLimitK:285.6, diffusion:.08, source:`${NIST}C10294345&Mask=4` },
+  { id:'PH3', name:'Phosphine', formula:'PH₃', state:'gas', molarMass:33.99758, phaseLimitKind:'normal boiling point', phaseLimitK:185.2, diffusion:.16, source:`${NIST}C7803512&Mask=4` },
+  { id:'SiH4', name:'Silane', formula:'SiH₄', state:'gas', molarMass:32.1173, phaseLimitKind:'normal boiling point', phaseLimitK:161.3, diffusion:.16, source:`${NIST}C7803625&Mask=4` },
+  { id:'GeH4', name:'Germane', formula:'GeH₄', state:'gas', molarMass:76.66, phaseLimitKind:'normal boiling point', phaseLimitK:185.2, diffusion:.10, source:`${NIST}C7782652&Mask=4` }
 ]);
 
 const GAS_BY_ID = new Map(CURATED_ROOM_TEMPERATURE_GASES.map(gas => [gas.id, gas]));
