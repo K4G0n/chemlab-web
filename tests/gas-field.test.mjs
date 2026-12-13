@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { AIR_COMPOSITION, GasField, createEnvironment, restoreEnvironment, serializeEnvironment, setAirEnabled } from '../gas-field.js';
+
+test('environment starts as vacuum and air toggling is idempotent without touching spawned gas', () => {
+  const environment = createEnvironment();
+  const field = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });
+  field.deposit('H2', 50, 50, 1);
+
+  assert.equal(environment.airEnabled, false);
+  assert.equal(environment.backgroundAirMoles, 0);
+  assert.equal(field.totalMoles('H2'), 1);
+
+  setAirEnabled(environment, true);
+  assert.equal(environment.airEnabled, true);
+  assert.equal(environment.backgroundAirMoles, 0);
+  assert.equal(environment.composition.N2, AIR_COMPOSITION.N2);
+  assert.equal(field.totalMoles('H2'), 1);
+
+  setAirEnabled(environment, true);
+  assert.equal(environment.backgroundAirMoles, 0);
+  assert.equal(field.totalMoles('H2'), 1);
+
+  setAirEnabled(environment, false);
+  assert.equal(environment.airEnabled, false);
+  assert.equal(environment.backgroundAirMoles, 0);
+  assert.equal(field.totalMoles('H2'), 1);
+});
+
+test('air environment serializes as an explicit off default and restores an enabled atmosphere', () => {
+  assert.deepEqual(serializeEnvironment(createEnvironment()), { airEnabled:false });
+  const restored = restoreEnvironment({ airEnabled:true });
+  assert.equal(restored.airEnabled, true);
+  assert.equal(restored.backgroundAirMoles, 0);
+  assert.deepEqual(restored.composition, AIR_COMPOSITION);
+  assert.deepEqual(serializeEnvironment(restored), { airEnabled:true });
+});
+
+test('a one-mole cloud spreads through vacuum without creating or losing substance', () => {
+  const field = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });
+  field.deposit('H2', 50, 50, 1);
+  field.step({ dt:1, temperatureK:293, airEnabled:false, species:{ H2:{ diffusion:0.2, molarMass:2.016 } } });
+
+  assert.equal(Number(field.totalMoles('H2').toFixed(12)), 1);
+  assert.ok(field.activeCells('H2').length > 1);
+});
+
+test('atmospheric buoyancy biases light and dense gases in opposite directions while conserving each species', () => {
+  const field = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });
+  field.deposit('H2', 50, 50, 1);
+  field.deposit('Xe', 50, 50, 1);
+  field.step({ dt:1, temperatureK:293, airEnabled:true, species:{ H2:{ diffusion:0, molarMass:2.016 }, Xe:{ diffusion:0, molarMass:131.293 } } });
+
+  assert.ok(field.centerOfMass('H2').y < 55);
+  assert.ok(field.centerOfMass('Xe').y > 55);
+  assert.equal(Number(field.totalMoles('H2').toFixed(12)), 1);
+  assert.equal(Number(field.totalMoles('Xe').toFixed(12)), 1);
+});

@@ -1,6 +1,8 @@
 export function normalSpawnCount(mode, kind, profile = {}) {
-  if (mode !== 'normal' || kind === 'utility') return 1;
-  return profile.representation === 'liquid' ? 1 : (profile.dropletCount || 1);
+  if (kind === 'utility') return 1;
+  if (mode === 'normal' && profile.representation === 'gas-cloud') return 1;
+  if (profile.representation === 'liquid') return 1;
+  return profile.dropletCount || 1;
 }
 
 export function labelLayout(textWidth, bodyWidth) {

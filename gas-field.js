@@ -1,0 +1,163 @@
+// Conserved normal-mode gas field. Amounts are molar quantities; rendering is derived
+// from this field and never owns a separate chemical quantity.
+export const AIR_COMPOSITION = Object.freeze({
+  N2: 0.7808,
+  O2: 0.2095,
+  Ar: 0.0093,
+  CO2: 0.0004
+});
+
+const AIR_MOLAR_MASS = 28.97;
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const keyFor = (x, y) => `${x},${y}`;
+const parseKey = (key) => key.split(',').map(Number);
+
+export function createEnvironment() {
+  return { airEnabled:false, backgroundAirMoles:0, composition:{ ...AIR_COMPOSITION } };
+}
+
+export function setAirEnabled(environment, enabled) {
+  environment.airEnabled = Boolean(enabled);
+  // Air is a background medium, never a hidden spawned species or a quantity
+  // that can duplicate as the toggle is used repeatedly.
+  environment.backgroundAirMoles = 0;
+  environment.composition = { ...AIR_COMPOSITION };
+  return environment;
+}
+
+export function serializeEnvironment(environment) {
+  return { airEnabled:Boolean(environment?.airEnabled) };
+}
+
+export function restoreEnvironment(snapshot) {
+  return setAirEnabled(createEnvironment(), Boolean(snapshot?.airEnabled));
+}
+
+export class GasField {
+  constructor({ minX=-1800, minY=-300, maxX=3000, maxY=340, cellSize=28 } = {}) {
+    if (!(maxX > minX && maxY > minY && cellSize > 0)) throw new RangeError('Gas-field bounds and cell size must be positive.');
+    this.bounds = { minX, minY, maxX, maxY };
+    this.cellSize = cellSize;
+    this.columns = Math.ceil((maxX - minX) / cellSize);
+    this.rows = Math.ceil((maxY - minY) / cellSize);
+    this.cells = new Map();
+  }
+
+  cellForPoint(x, y) {
+    return {
+      x: clamp(Math.floor((x - this.bounds.minX) / this.cellSize), 0, this.columns - 1),
+      y: clamp(Math.floor((y - this.bounds.minY) / this.cellSize), 0, this.rows - 1)
+    };
+  }
+
+  pointForCell(x, y) {
+    return { x:this.bounds.minX + (x + .5) * this.cellSize, y:this.bounds.minY + (y + .5) * this.cellSize };
+  }
+
+  getCell(x, y, create = false) {
+    if (x < 0 || x >= this.columns || y < 0 || y >= this.rows) return null;
+    const key = keyFor(x, y);
+    if (!this.cells.has(key) && create) this.cells.set(key, new Map());
+    return this.cells.get(key) || null;
+  }
+
+  add(x, y, speciesId, amountMoles) {
+    const amount = Number(amountMoles);
+    if (!Number.isFinite(amount) || amount === 0) return;
+    const cell = this.getCell(x, y, true);
+    const next = (cell.get(speciesId) || 0) + amount;
+    if (next <= 1e-12) cell.delete(speciesId); else cell.set(speciesId, next);
+    if (!cell.size) this.cells.delete(keyFor(x, y));
+  }
+
+  deposit(speciesId, x, y, amountMoles = 1) {
+    const amount = Number(amountMoles);
+    if (!Number.isFinite(amount) || amount <= 0) throw new RangeError('Gas deposits require a positive finite molar amount.');
+    const cell = this.cellForPoint(x, y);
+    this.add(cell.x, cell.y, speciesId, amount);
+  }
+
+  totalMoles(speciesId) {
+    let total = 0;
+    for (const cell of this.cells.values()) total += cell.get(speciesId) || 0;
+    return total;
+  }
+
+  activeCells(speciesId = null) {
+    const output = [];
+    for (const [key, cell] of this.cells) {
+      const [x, y] = parseKey(key);
+      if (speciesId === null) {
+        if (cell.size) output.push({ x, y, species:Object.fromEntries(cell) });
+      } else {
+        const amount = cell.get(speciesId) || 0;
+        if (amount > 1e-12) output.push({ x, y, amount });
+      }
+    }
+    return output;
+  }
+
+  centerOfMass(speciesId) {
+    let total = 0, x = 0, y = 0;
+    for (const entry of this.activeCells(speciesId)) {
+      const point = this.pointForCell(entry.x, entry.y);
+      total += entry.amount;
+      x += point.x * entry.amount;
+      y += point.y * entry.amount;
+    }
+    return total > 0 ? { x:x / total, y:y / total } : null;
+  }
+
+  neighbors(x, y) {
+    return [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]]
+      .filter(([nx, ny]) => nx >= 0 && nx < this.columns && ny >= 0 && ny < this.rows);
+  }
+
+  step({ dt, temperatureK=293, airEnabled=false, species={} }) {
+    const delta = new Map();
+    const change = (x, y, id, amount) => {
+      if (Math.abs(amount) <= 1e-15) return;
+      const key = keyFor(x, y);
+      if (!delta.has(key)) delta.set(key, new Map());
+      delta.get(key).set(id, (delta.get(key).get(id) || 0) + amount);
+    };
+    const temperatureFactor = Math.sqrt(Math.max(4, temperatureK) / 293);
+
+    for (const [key, cell] of this.cells) {
+      const [x, y] = parseKey(key);
+      const neighbors = this.neighbors(x, y);
+      for (const [id, amount] of cell) {
+        const profile = species[id] || {};
+        const diffusion = clamp(Number(profile.diffusion) || .08, 0, .24) * temperatureFactor;
+        const spread = Math.min(amount, amount * diffusion * Math.max(0, dt));
+        if (spread > 0 && neighbors.length) {
+          const share = spread / neighbors.length;
+          change(x, y, id, -spread);
+          for (const [nx, ny] of neighbors) change(nx, ny, id, share);
+        }
+        if (airEnabled && Number.isFinite(Number(profile.molarMass)) && profile.molarMass > 0) {
+          const relative = clamp((AIR_MOLAR_MASS - Number(profile.molarMass)) / AIR_MOLAR_MASS, -1, 1);
+          const targetY = relative > 0 ? y - 1 : relative < 0 ? y + 1 : y;
+          if (targetY !== y && targetY >= 0 && targetY < this.rows) {
+            const lifted = Math.min(amount - spread, amount * Math.abs(relative) * .3 * Math.max(0, dt));
+            if (lifted > 0) { change(x, y, id, -lifted); change(x, targetY, id, lifted); }
+          }
+        }
+      }
+    }
+    for (const [key, speciesDelta] of delta) {
+      const [x, y] = parseKey(key);
+      for (const [id, amount] of speciesDelta) this.add(x, y, id, amount);
+    }
+  }
+
+  serialize() {
+    return { bounds:{ ...this.bounds }, cellSize:this.cellSize, cells:this.activeCells() };
+  }
+
+  static restore(snapshot) {
+    const field = new GasField({ ...snapshot.bounds, cellSize:snapshot.cellSize });
+    for (const entry of snapshot.cells || []) for (const [id, amount] of Object.entries(entry.species || {})) field.add(entry.x, entry.y, id, amount);
+    return field;
+  }
+}

@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { labelLayout, normalSpawnCount, normalizedControlValue } from '../ui-behaviors.js';
 
-test('normal-mode liquid spawning creates one physical sample', () => {
+test('normal-mode gas spawning reserves one conserved cloud deposit while quantum mode remains microscopic', () => {
   assert.equal(normalSpawnCount('normal', 'compound', { representation:'liquid', dropletCount:5 }), 1);
   assert.equal(normalSpawnCount('quantum', 'compound', { representation:'liquid', dropletCount:5 }), 1);
-  assert.equal(normalSpawnCount('normal', 'compound', { representation:'gas-cloud', dropletCount:4 }), 4);
+  assert.equal(normalSpawnCount('normal', 'compound', { representation:'gas-cloud', dropletCount:4 }), 1);
+  assert.equal(normalSpawnCount('quantum', 'compound', { representation:'gas-cloud', dropletCount:4 }), 4);
 });
 
 test('an overlong formula moves outside the body in a high-contrast color', () => {
