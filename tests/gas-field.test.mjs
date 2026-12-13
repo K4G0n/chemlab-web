@@ -56,3 +56,22 @@ test('atmospheric buoyancy biases light and dense gases in opposite directions w
   assert.equal(Number(field.totalMoles('H2').toFixed(12)), 1);
   assert.equal(Number(field.totalMoles('Xe').toFixed(12)), 1);
 });
+
+test('an enabled local fan advects a conserved gas cloud only within its airflow zone', () => {
+  const field = new GasField({ minX:0, minY:0, maxX:200, maxY:100, cellSize:10 });
+  field.deposit('H2', 50, 50, 1);
+  field.deposit('He', 150, 50, 1);
+
+  field.step({
+    dt:1,
+    temperatureK:293,
+    airEnabled:false,
+    species:{ H2:{ diffusion:0 }, He:{ diffusion:0 } },
+    fans:[{ x:50, y:50, radius:40, velocity:{ x:30, y:0 } }]
+  });
+
+  assert.ok(field.centerOfMass('H2').x > 55);
+  assert.equal(field.centerOfMass('He').x, 155);
+  assert.equal(Number(field.totalMoles('H2').toFixed(12)), 1);
+  assert.equal(Number(field.totalMoles('He').toFixed(12)), 1);
+});

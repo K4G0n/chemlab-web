@@ -113,7 +113,7 @@ export class GasField {
       .filter(([nx, ny]) => nx >= 0 && nx < this.columns && ny >= 0 && ny < this.rows);
   }
 
-  step({ dt, temperatureK=293, airEnabled=false, species={} }) {
+  step({ dt, temperatureK=293, airEnabled=false, species={}, fans=[] }) {
     const delta = new Map();
     const change = (x, y, id, amount) => {
       if (Math.abs(amount) <= 1e-15) return;
@@ -122,6 +122,7 @@ export class GasField {
       delta.get(key).set(id, (delta.get(key).get(id) || 0) + amount);
     };
     const temperatureFactor = Math.sqrt(Math.max(4, temperatureK) / 293);
+    const activeFans = fans.filter(fan => Number.isFinite(fan?.x) && Number.isFinite(fan?.y) && Number(fan?.radius) > 0 && Number.isFinite(fan?.velocity?.x) && Number.isFinite(fan?.velocity?.y));
 
     for (const [key, cell] of this.cells) {
       const [x, y] = parseKey(key);
@@ -142,6 +143,20 @@ export class GasField {
             const lifted = Math.min(amount - spread, amount * Math.abs(relative) * .3 * Math.max(0, dt));
             if (lifted > 0) { change(x, y, id, -lifted); change(x, targetY, id, lifted); }
           }
+        }
+        const point = this.pointForCell(x, y);
+        for (const fan of activeFans) {
+          const dx = point.x - fan.x, dy = point.y - fan.y;
+          if (dx * dx + dy * dy > fan.radius * fan.radius) continue;
+          const velocity = fan.velocity;
+          const magnitude = Math.hypot(velocity.x, velocity.y);
+          if (magnitude <= 0) continue;
+          const targetX = x + (Math.abs(velocity.x) >= Math.abs(velocity.y) ? Math.sign(velocity.x) : 0);
+          const targetY = y + (Math.abs(velocity.y) > Math.abs(velocity.x) ? Math.sign(velocity.y) : 0);
+          if (targetX < 0 || targetX >= this.columns || targetY < 0 || targetY >= this.rows) continue;
+          const advected = Math.min(amount, amount * Math.min(.4, magnitude / this.cellSize * .15 * Math.max(0, dt)));
+          if (advected > 0) { change(x, y, id, -advected); change(targetX, targetY, id, advected); }
+          break;
         }
       }
     }
