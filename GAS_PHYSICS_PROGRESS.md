@@ -26,9 +26,9 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Validated gas count
 
-- Researched: 10 / 100 for the new registry.
-- Implemented in the new system: 10 / 100.
-- Fully browser-tested in the new system: 10 / 100.
+- Researched: 15 / 100 for the new registry.
+- Implemented in the new system: 15 / 100.
+- Fully browser-tested in the new system: 15 / 100.
 
 ## Known legacy limitations
 
@@ -43,6 +43,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - NIST Chemistry WebBook phase data, first curated noble-gas batch: helium (CAS 7440-59-7), neon (7440-01-9), argon (7440-37-1), krypton (7439-90-9), and xenon (7440-63-3). The registry records a normal boiling point below 293 K for Ne/Ar/Kr/Xe and helium's critical point below 293 K, which establishes that each is gaseous at the sandbox's 293 K default.
 - `gas-registry.js` keeps those reference values separate from its explicitly educational bounded diffusion coefficient.
 - NIST Chemistry WebBook phase data, second molecular-gas batch: hydrogen (CAS 1333-74-0), nitrogen (7727-37-9), oxygen (7782-44-7), fluorine (7782-41-4), and chlorine (7782-50-5). Each record's normal boiling point is below 293 K; `F2` was added as an explicit gas-catalog record so every batch identity is spawnable.
+- NIST Chemistry WebBook phase data, third molecular-gas batch: ammonia (CAS 7664-41-7), carbon monoxide (630-08-0), methane (74-82-8), ethene (74-85-1), and ethane (74-84-0). Each normal boiling-point record is below 293 K and each identity already has one non-duplicated gas catalog record.
 
 ## Latest verified batch
 
@@ -58,7 +59,11 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - TDD GREEN: added NIST-backed H₂, N₂, O₂, F₂, and Cl₂ profiles. Added the missing F₂ compound catalog item, allowing all five molecular identities to spawn as conserved normal-mode field gas. The bounded coefficients are explicitly educational simulation values.
 - Tests: focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (11 tests); full `node --test tests/*.test.mjs` passed (167 tests). `node --check gas-registry.js`, `node --check chemistry.js`, `node --input-type=module --check < game.js`, and `git diff --check` passed.
 - Browser on a fresh local origin: used the visible Compounds catalog and cursor-accurate E-to-spawn input to place H₂, N₂, O₂, F₂, and Cl₂ in Normal Mode. The saved snapshot recorded Air OFF, `0` Matter bodies, exactly `1.000 mol` for each field identity, and `5.000 mol` total across four diffusing cells. This validates that one spawn per curated gas is conserved cloud quantity rather than duplicated spheres.
+- TDD RED: added the third-batch catalog/profile test and ran it before implementation; it failed because the requested five registry entries were absent. The green run exposed an older second-batch test that incorrectly owned the entire registry; it was narrowed to its five-entry slice before re-running the full suite.
+- TDD GREEN: added NIST-backed NH₃, CO, CH₄, C₂H₄, and C₂H₆ profiles. All five were already single, spawnable catalog gases, so no unrelated catalog records were changed. Their diffusion coefficients remain explicitly bounded educational simulation values.
+- Tests: focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (12 tests); full `node --test tests/*.test.mjs` passed (168 tests). `node --check gas-registry.js`, `node --input-type=module --check < game.js`, and `git diff --check` passed.
+- Browser on a fresh local origin: selected each new identity from the visible Compounds catalog and spawned it with E in Normal Mode. The Save snapshot recorded Air OFF, `0` Matter bodies, per-identity conserved amounts of approximately `1.000 mol` (floating-point equivalent), and `5.000 mol` total in the field.
 
 ## Exact next step
 
-Curate a third source-backed batch of five unique room-temperature gas species that already have a valid, non-duplicated catalog identity, then repeat the registry, field-profile, and browser-spawn checks before increasing the count.
+Curate a fourth source-backed batch of five unique room-temperature gas species that already have a valid, non-duplicated catalog identity, then repeat the registry, field-profile, and browser-spawn checks before increasing the count.
