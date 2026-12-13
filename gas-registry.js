@@ -23,7 +23,12 @@ export const CURATED_ROOM_TEMPERATURE_GASES = Object.freeze([
   { id:'SO2', name:'Sulfur dioxide', formula:'SO₂', state:'gas', molarMass:64.064, phaseLimitKind:'normal boiling point', phaseLimitK:263, diffusion:.10, source:`${NIST}C7446095&Mask=5` },
   { id:'H2S', name:'Hydrogen sulfide', formula:'H₂S', state:'gas', molarMass:34.081, phaseLimitKind:'normal boiling point', phaseLimitK:212.87, diffusion:.15, source:`${NIST}C7783064&Mask=5` },
   { id:'N2O', name:'Nitrous oxide', formula:'N₂O', state:'gas', molarMass:44.0128, phaseLimitKind:'normal boiling point', phaseLimitK:184.7, diffusion:.12, source:`${NIST}C10024972&Mask=5` },
-  { id:'C2H2', name:'Acetylene', formula:'C₂H₂', state:'gas', molarMass:26.0373, phaseLimitKind:'normal boiling point', phaseLimitK:189, diffusion:.17, source:`${NIST}C74862&Mask=5` }
+  { id:'C2H2', name:'Acetylene', formula:'C₂H₂', state:'gas', molarMass:26.0373, phaseLimitKind:'normal boiling point', phaseLimitK:189, diffusion:.17, source:`${NIST}C74862&Mask=5` },
+  { id:'O3', name:'Ozone', formula:'O₃', state:'gas', molarMass:47.9982, phaseLimitKind:'normal boiling point', phaseLimitK:161.1, diffusion:.12, source:`${NIST}C10028156&Mask=5` },
+  { id:'SF6', name:'Sulfur hexafluoride', formula:'SF₆', state:'gas', molarMass:146.0554, phaseLimitKind:'normal boiling point', phaseLimitK:209.3, diffusion:.08, source:`${NIST}C2551624&Mask=5` },
+  { id:'CF4', name:'Tetrafluoromethane', formula:'CF₄', state:'gas', molarMass:88.0043, phaseLimitKind:'normal boiling point', phaseLimitK:145.2, diffusion:.10, source:`${NIST}C75730&Mask=5` },
+  { id:'NF3', name:'Nitrogen trifluoride', formula:'NF₃', state:'gas', molarMass:71.0019, phaseLimitKind:'normal boiling point', phaseLimitK:144, diffusion:.11, source:`${NIST}C7783542&Mask=5` },
+  { id:'CH3Cl', name:'Chloromethane', formula:'CH₃Cl', state:'gas', molarMass:50.4875, phaseLimitKind:'normal boiling point', phaseLimitK:248.9, diffusion:.12, source:`${NIST}C74873&Mask=5` }
 ]);
 
 const GAS_BY_ID = new Map(CURATED_ROOM_TEMPERATURE_GASES.map(gas => [gas.id, gas]));

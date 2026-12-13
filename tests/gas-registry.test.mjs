@@ -49,7 +49,7 @@ test('third curated gas batch contains five distinct existing catalog gases with
 test('fourth curated gas batch adds five unique room-temperature field gases with NIST phase evidence', () => {
   const batch = CURATED_ROOM_TEMPERATURE_GASES.slice(15, 20);
   assert.deepEqual(batch.map(gas => gas.id), ['CO2', 'SO2', 'H2S', 'N2O', 'C2H2']);
-  assert.equal(new Set(CURATED_ROOM_TEMPERATURE_GASES.map(gas => gas.id)).size, 20);
+  assert.equal(new Set(batch.map(gas => gas.id)).size, 5);
   for (const gas of batch) {
     assert.equal(gas.state, 'gas');
     assert.ok(gas.phaseLimitK < 293, `${gas.id} must be gaseous at 293 K`);
@@ -59,6 +59,21 @@ test('fourth curated gas batch adds five unique room-temperature field gases wit
   }
   assert.equal(batch.find(gas => gas.id === 'CO2').phaseLimitKind, 'triple point');
   assert.equal(batch.find(gas => gas.id === 'C2H2').phaseLimitK, 189);
+});
+
+test('fifth curated gas batch adds five unique source-backed molecular gases as spawnable field identities', () => {
+  const batch = CURATED_ROOM_TEMPERATURE_GASES.slice(20, 25);
+  assert.deepEqual(batch.map(gas => gas.id), ['O3', 'SF6', 'CF4', 'NF3', 'CH3Cl']);
+  assert.equal(new Set(CURATED_ROOM_TEMPERATURE_GASES.map(gas => gas.id)).size, 25);
+  for (const gas of batch) {
+    assert.equal(gas.state, 'gas');
+    assert.equal(gas.phaseLimitKind, 'normal boiling point');
+    assert.ok(gas.phaseLimitK < 293, `${gas.id} must be gaseous at 293 K`);
+    assert.ok(gas.molarMass > 0);
+    assert.match(gas.source, /^https:\/\/webbook\.nist\.gov\//);
+    assert.equal(COMPOUNDS.find(compound => compound.id === gas.id)?.state, 'gas');
+  }
+  assert.equal(batch.find(gas => gas.id === 'CH3Cl').phaseLimitK, 248.9);
 });
 
 test('curated gas profiles supply the field with source-backed molar mass and bounded simulation diffusion', () => {

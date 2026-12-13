@@ -26,9 +26,9 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Validated gas count
 
-- Researched: 20 / 100 for the new registry.
-- Implemented in the new system: 20 / 100.
-- Fully browser-tested in the new system: 20 / 100.
+- Researched: 25 / 100 for the new registry.
+- Implemented in the new system: 25 / 100.
+- Fully browser-tested in the new system: 25 / 100.
 
 ## Known legacy limitations
 
@@ -45,6 +45,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - NIST Chemistry WebBook phase data, second molecular-gas batch: hydrogen (CAS 1333-74-0), nitrogen (7727-37-9), oxygen (7782-44-7), fluorine (7782-41-4), and chlorine (7782-50-5). Each record's normal boiling point is below 293 K; `F2` was added as an explicit gas-catalog record so every batch identity is spawnable.
 - NIST Chemistry WebBook phase data, third molecular-gas batch: ammonia (CAS 7664-41-7), carbon monoxide (630-08-0), methane (74-82-8), ethene (74-85-1), and ethane (74-84-0). Each normal boiling-point record is below 293 K and each identity already has one non-duplicated gas catalog record.
 - NIST Chemistry WebBook phase data, fourth gas batch: carbon dioxide (CAS 124-38-9; triple point 216.58 K), sulfur dioxide (7446-09-5; normal boiling point 263 K), hydrogen sulfide (7783-06-4; normal boiling point 212.87 K), nitrous oxide (10024-97-2; normal boiling point 184.7 K), and acetylene (74-86-2; normal boiling point 189 K). Each limit is below the sandbox's 293 K default; the CO₂ triple point documents that the liquid phase is unavailable at the default 1 atm setting. N₂O and C₂H₂ were added as explicit gas-catalog identities because the prior catalog contained only three of the five valid existing gases.
+- NIST Chemistry WebBook phase data, fifth gas batch: ozone (CAS 10028-15-6; normal boiling point 161.1 K), sulfur hexafluoride (2551-62-4; 209.3 K), tetrafluoromethane (75-73-0; 145.2 K), nitrogen trifluoride (7783-54-2; 144 K), and chloromethane (74-87-3; 248.9 K). Each normal-boiling-point record is below the sandbox's 293 K default. All five were added as explicit gas-catalog identities with educational-only descriptions and no preparation or handling guidance.
 
 ## Latest verified batch
 
@@ -68,7 +69,11 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - TDD GREEN: added NIST-backed CO₂, SO₂, H₂S, N₂O, and C₂H₂ field profiles. CO₂, SO₂, and H₂S already had valid single gas catalog identities; N₂O and C₂H₂ were added as explicit safe educational gas-field catalog records. Bounded diffusion remains a simulation-only coefficient.
 - Tests: focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (13 tests); full `node --test tests/*.test.mjs` passed (169 tests). `node --check gas-registry.js`, `node --check chemistry.js`, `node --input-type=module --check < game.js`, and `git diff --check` passed.
 - Browser on a fresh local origin: each fourth-batch species was visible in the Compounds catalog, selected through the live UI, and spawned in Normal Mode using pointer move plus E. Save recorded Air OFF, `0` Matter bodies, and `5.000 mol` total across the field: CO₂ `0.9999999999`, SO₂ `0.9999999999`, H₂S `0.9999999999`, N₂O `0.9999999999`, C₂H₂ `0.9999999999` mol (floating-point equivalents of 1 mol each).
+- TDD RED: added the fifth-batch registry/catalog test and ran it before implementation; it failed because the fifth registry slice was empty. The first green focused run exposed the fourth batch's stale whole-registry length assertion, which was narrowed to its owned slice before re-running.
+- TDD GREEN: added NIST-backed O₃, SF₆, CF₄, NF₃, and CH₃Cl field profiles plus explicit single catalog records. Their bounded diffusion coefficients remain simulation-only values; the catalog descriptions keep the representation educational and provide no preparation guidance.
+- Tests: focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (14 tests); full `node --test tests/*.test.mjs` passed (170 tests). `node --check gas-registry.js`, `node --check chemistry.js`, `node --input-type=module --check < game.js`, and `git diff --check` passed.
+- Browser on a fresh local origin: each fifth-batch species was visible in the Compounds catalog, selected through the live UI, and spawned in Normal Mode using pointer move plus E. The HUD reached `5.000 mol GAS`; the app's Save snapshot recorded Air OFF, `0` Matter bodies, 87 diffusing field cells, and per-identity conserved amounts of O₃ `0.9999999999872689`, SF₆ `0.9999999999963`, CF₄ `0.9999999999909697`, NF₃ `0.9999999999910096`, and CH₃Cl `0.9999999999872689` mol (`4.999999999952817` mol total; floating-point equivalents of 1 mol each).
 
 ## Exact next step
 
-Curate a fifth source-backed batch of five unique room-temperature gas species, adding an explicit catalog record only where no valid non-duplicated identity exists, then repeat the registry, field-profile, and browser-spawn checks before increasing the count.
+Curate a sixth source-backed batch of five unique room-temperature gas species, adding an explicit catalog record only where no valid non-duplicated identity exists, then repeat the registry, field-profile, and browser-spawn checks before increasing the count.
