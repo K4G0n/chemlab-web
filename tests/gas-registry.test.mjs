@@ -563,3 +563,20 @@ test('ethane retains its two source-bounded liquid-vapor Antoine segments instea
     }
   ]);
 });
+
+test('hydrogen sulfide retains its two source-bounded liquid-vapor Antoine segments instead of only a one-atmosphere threshold', () => {
+  const hydrogenSulfide = gasRegistryProfile('H2S');
+
+  assert.deepEqual(hydrogenSulfide.phaseBoundaries, [
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[138.8,212.8],
+      A:4.43681, B:829.439, C:-25.412,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7783064&Mask=4&Type=ANTOINE&Plot=on'
+    },
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[212.8,349.5],
+      A:4.52887, B:958.587, C:-.539,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7783064&Mask=4&Type=ANTOINE&Plot=on'
+    }
+  ]);
+});
