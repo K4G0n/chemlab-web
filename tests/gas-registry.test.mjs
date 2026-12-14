@@ -437,6 +437,16 @@ test('neon retains its source-bounded liquid-vapor Antoine segment instead of on
   }]);
 });
 
+test('krypton retains its source-bounded liquid-vapor Antoine segment instead of only a one-atmosphere threshold', () => {
+  const krypton = gasRegistryProfile('Kr');
+
+  assert.deepEqual(krypton.phaseBoundaries, [{
+    kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[126.68,208],
+    A:4.2064, B:539.004, C:8.855,
+    source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7439909&Mask=4&Type=ANTOINE&Plot=on'
+  }]);
+});
+
 test('the curated field-gas registry marks Neon for conserved normal-mode spawning even below its periodic-table boiling point', () => {
   assert.equal(isCuratedFieldGas('Ne'), true);
   assert.equal(isCuratedFieldGas('NO2'), false);
