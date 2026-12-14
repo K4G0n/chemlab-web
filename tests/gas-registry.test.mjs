@@ -634,3 +634,20 @@ test('butane retains its three source-bounded liquid-vapor Antoine segments inst
     }
   ]);
 });
+
+test('isobutane retains its two source-bounded liquid-vapor Antoine segments instead of only a one-atmosphere threshold', () => {
+  const isobutane = gasRegistryProfile('iC4H10');
+
+  assert.deepEqual(isobutane.phaseBoundaries, [
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[261.31,408.12],
+      A:4.3281, B:1132.108, C:.918,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C75285&Mask=4&Type=ANTOINE&Plot=on'
+    },
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[188.06,261.54],
+      A:3.94417, B:912.141, C:-29.808,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C75285&Mask=4&Type=ANTOINE&Plot=on'
+    }
+  ]);
+});
