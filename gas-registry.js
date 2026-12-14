@@ -98,7 +98,12 @@ export const CURATED_ROOM_TEMPERATURE_GASES = Object.freeze([
   { id:'C2H4O', name:'Ethylene oxide', formula:'C₂H₄O', state:'gas', molarMass:44.0526, phaseLimitKind:'normal boiling point', phaseLimitK:283.7, diffusion:.14, source:`${NIST}C75218&Mask=4` },
   { id:'COCl2', name:'Phosgene', formula:'COCl₂', state:'gas', molarMass:98.916, phaseLimitKind:'normal boiling point', phaseLimitK:280.7, diffusion:.09, source:`${NIST}C75445&Mask=4` },
   { id:'NOCl', name:'Nitrosyl chloride', formula:'NOCl', state:'gas', molarMass:65.459, phaseLimitKind:'normal boiling point', phaseLimitK:267.1, diffusion:.11, source:`${NIST}C2696926&Mask=4` },
-  { id:'SO2F2', name:'Sulfuryl fluoride', formula:'SO₂F₂', state:'gas', molarMass:102.061, phaseLimitKind:'normal boiling point', phaseLimitK:218.8, diffusion:.09, source:`${NIST}C2699798&Mask=4` }
+  { id:'SO2F2', name:'Sulfuryl fluoride', formula:'SO₂F₂', state:'gas', molarMass:102.061, phaseLimitKind:'normal boiling point', phaseLimitK:218.8, diffusion:.09, source:`${NIST}C2699798&Mask=4` },
+  { id:'C2H3ClF2', name:'1-Chloro-1,1-difluoroethane', formula:'C₂H₃ClF₂', state:'gas', molarMass:100.494, phaseLimitKind:'normal boiling point', phaseLimitK:263.2, diffusion:.10, source:`${NIST}C1717006&Mask=4` },
+  { id:'CBrClF2', name:'Bromochlorodifluoromethane', formula:'CBrClF₂', state:'gas', molarMass:165.361, phaseLimitKind:'normal boiling point', phaseLimitK:270.6, diffusion:.08, source:`${NIST}C353593&Mask=4` },
+  { id:'C2BrF5', name:'Bromopentafluoroethane', formula:'C₂BrF₅', state:'gas', molarMass:198.918, phaseLimitKind:'normal boiling point', phaseLimitK:252, diffusion:.07, source:`${NIST}C354552&Mask=4` },
+  { id:'SF4', name:'Sulfur tetrafluoride', formula:'SF₄', state:'gas', molarMass:108.052, phaseLimitKind:'normal boiling point', phaseLimitK:236, diffusion:.09, source:`${NIST}C7783600&Mask=4` },
+  { id:'ClF5', name:'Chlorine pentafluoride', formula:'ClF₅', state:'gas', molarMass:130.442, phaseLimitKind:'normal boiling point', phaseLimitK:260.3, diffusion:.08, source:`${NIST}C13637633&Mask=4` }
 ]);
 
 const GAS_BY_ID = new Map(CURATED_ROOM_TEMPERATURE_GASES.map(gas => [gas.id, gas]));
