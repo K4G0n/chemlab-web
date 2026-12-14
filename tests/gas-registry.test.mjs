@@ -212,7 +212,23 @@ test('curated gas profiles supply the field with source-backed molar mass and bo
   assert.equal(CURATED_ROOM_TEMPERATURE_GASES.find(gas => gas.id === 'Kr').phaseLimitK, 119.78);
   assert.equal(CURATED_ROOM_TEMPERATURE_GASES.find(gas => gas.id === 'Xe').phaseLimitK, 165.02);
   assert.ok(helium.diffusion > xenon.diffusion);
-  assert.deepEqual(gasRegistryProfile('CO2'), { molarMass:44.0095, diffusion:.12, phaseLimitKind:'triple point', phaseLimitK:216.58, phaseReferencePressureAtm:5.11 });
+  assert.deepEqual(gasRegistryProfile('CO2'), {
+    molarMass:44.0095,
+    diffusion:.12,
+    phaseLimitKind:'triple point',
+    phaseLimitK:216.58,
+    phaseReferencePressureAtm:5.11,
+    phaseBoundary:{
+      kind:'sublimation',
+      model:'Antoine',
+      pressureUnit:'atm',
+      temperatureRangeK:[154.26,195.89],
+      A:6.80657,
+      B:1301.679,
+      C:-3.494,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Type=ANTOINE&Units=CAL'
+    }
+  });
   assert.equal(gasRegistryProfile('NO2'), null);
 });
 

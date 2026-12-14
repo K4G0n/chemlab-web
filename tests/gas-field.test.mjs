@@ -250,3 +250,32 @@ test('phase gate uses its documented reference pressure and leaves unsupported p
     referencePressureAtm:5.11
   });
 });
+
+test('a source-bounded Antoine sublimation curve gates CO2 across supported pressures without extrapolating outside its range', () => {
+  const profile = {
+    phaseBoundary:{
+      kind:'sublimation',
+      model:'Antoine',
+      pressureUnit:'atm',
+      temperatureRangeK:[154.26, 195.89],
+      A:6.80657,
+      B:1301.679,
+      C:-3.494
+    }
+  };
+
+  const condensed = phaseGateAtConditions(profile, { temperatureK:195, pressureAtm:1.1 });
+  assert.equal(condensed.available, true);
+  assert.equal(condensed.condensed, true);
+  assert.equal(condensed.phaseLimitKind, 'sublimation');
+  assert.equal(Number(condensed.equilibriumPressureAtm.toFixed(3)), 1.022);
+
+  const gaseous = phaseGateAtConditions(profile, { temperatureK:195, pressureAtm:.5 });
+  assert.equal(gaseous.available, true);
+  assert.equal(gaseous.condensed, false);
+
+  const outside = phaseGateAtConditions(profile, { temperatureK:200, pressureAtm:1 });
+  assert.equal(outside.available, false);
+  assert.equal(outside.condensed, false);
+  assert.equal(outside.equilibriumPressureAtm, null);
+});

@@ -29,7 +29,30 @@ function localTemperature(point, globalTemperatureK = 293, thermalZones = []) {
 // A phase limit is only used at the pressure documented beside that value.
 // Outside its narrow reference band the sandbox preserves transport instead of
 // extrapolating an unsupported pressure/temperature phase diagram.
+function antoineEquilibriumPressureAtm(boundary, temperatureK) {
+  if (boundary?.model !== 'Antoine' || boundary?.pressureUnit !== 'atm') return null;
+  const [minimumK, maximumK] = boundary.temperatureRangeK || [];
+  const temperature = clamp(Number(temperatureK) || 293, 4, 1500);
+  const A = Number(boundary.A), B = Number(boundary.B), C = Number(boundary.C);
+  if (!Number.isFinite(minimumK) || !Number.isFinite(maximumK) || temperature < minimumK || temperature > maximumK
+    || !Number.isFinite(A) || !Number.isFinite(B) || !Number.isFinite(C) || temperature + C === 0) return null;
+  const pressureAtm = 10 ** (A - B / (temperature + C));
+  return Number.isFinite(pressureAtm) && pressureAtm > 0 ? pressureAtm : null;
+}
+
 export function phaseGateAtConditions(profile = {}, { temperatureK=293, pressureAtm=1 } = {}) {
+  const equilibriumPressureAtm = antoineEquilibriumPressureAtm(profile?.phaseBoundary, temperatureK);
+  if (equilibriumPressureAtm !== null) {
+    const available = Number.isFinite(Number(pressureAtm));
+    return {
+      available,
+      condensed:available && Number(pressureAtm) >= equilibriumPressureAtm,
+      phaseLimitK:null,
+      phaseLimitKind:profile.phaseBoundary.kind,
+      referencePressureAtm:null,
+      equilibriumPressureAtm
+    };
+  }
   const phaseLimitK = Number(profile?.phaseLimitK);
   const referencePressureAtm = Number(profile?.phaseReferencePressureAtm ?? 1);
   const toleranceAtm = Math.max(0, Number(profile?.phasePressureToleranceAtm ?? .05));
@@ -41,7 +64,8 @@ export function phaseGateAtConditions(profile = {}, { temperatureK=293, pressure
     condensed:available && clamp(Number(temperatureK) || 293, 4, 1500) < phaseLimitK,
     phaseLimitK,
     phaseLimitKind:profile?.phaseLimitKind,
-    referencePressureAtm
+    referencePressureAtm,
+    ...(profile?.phaseBoundary ? { equilibriumPressureAtm:null } : {})
   };
 }
 

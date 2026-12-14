@@ -6,7 +6,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Current phase
 
-**Phase 1 — atmosphere/environment foundation and source-pressure-bounded educational phase gate complete.**
+**Phase 2 — source-bounded CO₂ sublimation curve started; the prior atmosphere/environment foundation and reference-point phase gate remain complete.**
 
 ## Completed evidence baseline
 
@@ -192,3 +192,14 @@ The curated 100-gas target, normal-mode legacy save migration, cell inspection, 
 - TDD GREEN: phase gating now applies only at the explicit pressure attached to each profile, with normal-boiling-point records defaulting to 1 atm. CO₂ retains its NIST triple-point pair: `216.58 K` at `5.11 atm`; at 1 atm the field intentionally does not extrapolate that triple-point temperature into a phase boundary. The visible pressure controls now reach 6 atm so the documented CO₂ reference condition is playable.
 - Tests: focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (38 tests); full `node --test tests/*.test.mjs` passed (198 tests). `node --input-type=module --check < game.js`, `node --check gas-field.js`, `node --check gas-registry.js`, and `git diff --check` passed.
 - Browser on fresh local origin `http://127.0.0.1:4180/?pressure-phase=1`: through the visible Compounds catalog, condition fields, E-to-spawn control, and SAVE button, cold CO₂ at `200 K / 5.11 atm` remained one field cell with exactly `1.000 mol`, no Matter bodies, and Air OFF. A fresh scene at `200 K / 1.00 atm` spread to 73 CO₂ cells while preserving `0.9999999996979226 mol` and still created zero Matter bodies. This verifies the reference-pressure gate and the intentional non-extrapolation path in the live game.
+
+## Latest verified batch
+
+- TDD RED: added an Antoine-boundary regression for CO₂ sublimation. It failed first because phase gating exposed only a reference-point threshold and had no equilibrium-pressure calculation.
+- TDD GREEN: added the NIST CO₂ Antoine sublimation segment (`154.26–195.89 K`; coefficients `A=6.80657`, `B=1301.679`, `C=-3.494`, pressure in atm) to the curated field profile. Within that declared range, the gas field now condenses only when the global pressure meets or exceeds the calculated equilibrium pressure; outside the range it deliberately falls back to the existing source-pressure reference gate rather than extrapolating. At `195 K`, the curve evaluates to `1.022 atm`.
+- Tests: focused `node --test tests/gas-field.test.mjs tests/gas-registry.test.mjs` passed (39 tests); full `node --test tests/*.test.mjs` passed (199 tests). `node --check gas-field.js`, `node --check gas-registry.js`, `node --input-type=module --check < game.js`, and `git diff --check` passed.
+- Browser on fresh local origin `http://127.0.0.1:4181/?co2-curve=1`: through the visible Compounds catalog, numeric temperature/pressure controls, E-to-spawn handler, and SAVE control, CO₂ at `195 K / 1.10 atm` stayed as one field cell at exactly `1.000 mol`, with zero Matter bodies and Air OFF. After clearing through the visible UI and respawning at `195 K / 0.50 atm`, SAVE recorded 65 diffusing field cells, zero Matter bodies, and `0.9999999997157889 mol` CO₂ (floating-point equivalent of one mole).
+
+## Exact next step
+
+Extend the same CO₂-only, source-bounded phase model with the separate NIST liquid–vapor Antoine segment above the triple point, including a boundary handoff test at `216.58 K / 5.11 atm`. Do not extrapolate either segment or claim a general equation of state.
