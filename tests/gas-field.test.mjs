@@ -124,6 +124,7 @@ test('field inspection reports a stable cell, world position, and all conserved 
     species:{ CO2:.75, N2:.25 },
     totalMoles:1,
     globalTemperatureK:293,
+    thermalEnergy:0,
     temperatureK:293
   });
   assert.equal(field.totalMoles('CO2'), .75);
@@ -150,6 +151,39 @@ test('localized thermal zones are visible in gas inspection and change field dif
   assert.ok(heatedCenter < controlCenter);
   assert.equal(Number(field.totalMoles('He').toFixed(12)), 1);
   assert.equal(Number(control.totalMoles('He').toFixed(12)), 1);
+});
+
+test('stored thermal energy persists, conducts between field cells, and changes local temperature without changing gas moles', () => {
+  const field = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });
+  field.deposit('CO2', 55, 55, 1);
+  field.depositThermal(55, 55, 140);
+
+  const before = inspectGasAtPoint(field, 55, 55, { temperatureK:293 });
+  assert.equal(before.temperatureK, 433);
+  assert.equal(before.thermalEnergy, 140);
+
+  field.step({ dt:1, temperatureK:293, airEnabled:false, species:{ CO2:{ diffusion:0 } } });
+  assert.equal(Number(field.totalThermalEnergy().toFixed(12)), 140);
+  assert.ok(field.activeThermalCells().length > 1);
+  assert.equal(field.totalMoles('CO2'), 1);
+
+  const restored = GasField.restore(field.serialize());
+  const after = inspectGasAtPoint(restored, 55, 55, { temperatureK:293 });
+  assert.equal(Number(restored.totalThermalEnergy().toFixed(12)), 140);
+  assert.equal(restored.totalMoles('CO2'), 1);
+  assert.ok(after.temperatureK > 293);
+});
+
+test('thermal tool sources add signed energy to the persistent field without creating gas', () => {
+  const field = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });
+  field.applyThermalSources([
+    { x:50, y:50, radius:20, energyPerSecond:70 },
+    { x:50, y:50, radius:20, energyPerSecond:-55 }
+  ], 2);
+
+  assert.equal(field.totalThermalEnergy(), 30);
+  assert.ok(field.activeThermalCells().length > 1);
+  assert.equal(field.activeCells().length, 0);
 });
 
 test('legacy normal-mode four-circle gas spawns migrate into one conserved mole without retaining Matter bodies', () => {

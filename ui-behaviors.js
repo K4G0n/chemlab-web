@@ -19,6 +19,14 @@ export function thermalZonesForTools(tools, radius = 95) {
   });
 }
 
+export function thermalSourcesForTools(tools, radius = 95) {
+  return (tools || []).flatMap(tool => {
+    if (!tool?.enabled || !Number.isFinite(tool.x) || !Number.isFinite(tool.y)) return [];
+    const energyPerSecond = tool.id === 'heater' ? 70 : tool.id === 'cooler' ? -55 : 0;
+    return energyPerSecond ? [{ x:tool.x, y:tool.y, radius, energyPerSecond }] : [];
+  });
+}
+
 export function normalizedControlValue(rawValue, { min, max, step = 1, fallback = min }) {
   const parsed = Number(rawValue);
   if (!Number.isFinite(parsed)) return fallback;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { labelLayout, normalSpawnCount, normalizedControlValue, thermalZonesForTools } from '../ui-behaviors.js';
+import { labelLayout, normalSpawnCount, normalizedControlValue, thermalSourcesForTools, thermalZonesForTools } from '../ui-behaviors.js';
 
 test('normal-mode gas spawning reserves one conserved cloud deposit while quantum mode remains microscopic', () => {
   assert.equal(normalSpawnCount('normal', 'compound', { representation:'liquid', dropletCount:5 }), 1);
@@ -25,6 +25,20 @@ test('powered thermal tools produce bounded local gas-field zones while inactive
   assert.deepEqual(zones, [
     { x:10, y:20, radius:95, deltaK:70 },
     { x:40, y:50, radius:95, deltaK:-55 }
+  ]);
+});
+
+test('powered heater and cooling tools emit signed persistent thermal-field energy only while enabled', () => {
+  const sources = thermalSourcesForTools([
+    { id:'heater', x:10, y:20, enabled:true },
+    { id:'cooler', x:40, y:50, enabled:true },
+    { id:'heater', x:70, y:80, enabled:false },
+    { id:'fan', x:90, y:100, enabled:true }
+  ]);
+
+  assert.deepEqual(sources, [
+    { x:10, y:20, radius:95, energyPerSecond:70 },
+    { x:40, y:50, radius:95, energyPerSecond:-55 }
   ]);
 });
 

@@ -8,6 +8,10 @@ export const AIR_COMPOSITION = Object.freeze({
 });
 
 const AIR_MOLAR_MASS = 28.97;
+// Educational thermal-energy transport. One field-energy unit shifts the
+// cell's displayed temperature by one kelvin; it is not calibrated heat.
+const THERMAL_CONDUCTIVITY = .12;
+const THERMAL_EPSILON = 1e-12;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const keyFor = (x, y) => `${x},${y}`;
 const parseKey = (key) => key.split(',').map(Number);
@@ -71,6 +75,7 @@ export class GasField {
     this.columns = Math.ceil((maxX - minX) / cellSize);
     this.rows = Math.ceil((maxY - minY) / cellSize);
     this.cells = new Map();
+    this.thermalCells = new Map();
   }
 
   cellForPoint(x, y) {
@@ -98,6 +103,84 @@ export class GasField {
     const next = (cell.get(speciesId) || 0) + amount;
     if (next <= 1e-12) cell.delete(speciesId); else cell.set(speciesId, next);
     if (!cell.size) this.cells.delete(keyFor(x, y));
+  }
+
+  addThermal(x, y, energy) {
+    if (x < 0 || x >= this.columns || y < 0 || y >= this.rows) return;
+    const amount = Number(energy);
+    if (!Number.isFinite(amount) || amount === 0) return;
+    const key = keyFor(x, y);
+    const next = (this.thermalCells.get(key) || 0) + amount;
+    if (Math.abs(next) <= THERMAL_EPSILON) this.thermalCells.delete(key);
+    else this.thermalCells.set(key, next);
+  }
+
+  depositThermal(x, y, energy) {
+    const amount = Number(energy);
+    if (!Number.isFinite(amount) || amount === 0) throw new RangeError('Thermal deposits require a finite non-zero energy.');
+    const cell = this.cellForPoint(x, y);
+    this.addThermal(cell.x, cell.y, amount);
+  }
+
+  totalThermalEnergy() {
+    let total = 0;
+    for (const amount of this.thermalCells.values()) total += amount;
+    return total;
+  }
+
+  activeThermalCells() {
+    return [...this.thermalCells].map(([key, energy]) => {
+      const [x, y] = parseKey(key);
+      return { x, y, energy };
+    });
+  }
+
+  thermalEnergyAt(x, y) {
+    return this.thermalCells.get(keyFor(x, y)) || 0;
+  }
+
+  thermalTemperatureAt(x, y, globalTemperatureK = 293, thermalZones = []) {
+    const point = this.pointForCell(x, y);
+    return clamp(localTemperature(point, globalTemperatureK, thermalZones) + this.thermalEnergyAt(x, y), 4, 1500);
+  }
+
+  applyThermalSources(sources, dt) {
+    const seconds = Math.max(0, Number(dt) || 0);
+    for (const source of sources || []) {
+      const energy = Number(source?.energyPerSecond) * seconds;
+      const radius = Number(source?.radius);
+      if (!Number.isFinite(source?.x) || !Number.isFinite(source?.y) || !Number.isFinite(radius) || radius <= 0 || !Number.isFinite(energy) || energy === 0) continue;
+      const affected = [];
+      for (let y = 0; y < this.rows; y++) for (let x = 0; x < this.columns; x++) {
+        const point = this.pointForCell(x, y);
+        const dx = point.x - source.x, dy = point.y - source.y;
+        if (dx * dx + dy * dy <= radius * radius) affected.push({ x, y });
+      }
+      if (!affected.length) continue;
+      const share = energy / affected.length;
+      for (const cell of affected) this.addThermal(cell.x, cell.y, share);
+    }
+  }
+
+  conductThermal(dt) {
+    const delta = new Map();
+    const change = (x, y, amount) => {
+      if (Math.abs(amount) <= THERMAL_EPSILON) return;
+      const key = keyFor(x, y);
+      delta.set(key, (delta.get(key) || 0) + amount);
+    };
+    for (const [key, energy] of this.thermalCells) {
+      const [x, y] = parseKey(key);
+      const neighbors = this.neighbors(x, y);
+      const spread = energy * THERMAL_CONDUCTIVITY * Math.max(0, Number(dt) || 0);
+      if (!spread || !neighbors.length) continue;
+      change(x, y, -spread);
+      for (const [nx, ny] of neighbors) change(nx, ny, spread / neighbors.length);
+    }
+    for (const [key, energy] of delta) {
+      const [x, y] = parseKey(key);
+      this.addThermal(x, y, energy);
+    }
   }
 
   deposit(speciesId, x, y, amountMoles = 1) {
@@ -144,7 +227,7 @@ export class GasField {
     if (!species?.size) return null;
     const amounts = Object.fromEntries([...species].sort(([left], [right]) => left.localeCompare(right)));
     const position = this.pointForCell(cell.x, cell.y);
-    return { cell, position, species:amounts, totalMoles:Object.values(amounts).reduce((total, amount) => total + amount, 0), globalTemperatureK:clamp(Number(temperatureK) || 293, 4, 1500), temperatureK:localTemperature(position, temperatureK, thermalZones) };
+    return { cell, position, species:amounts, totalMoles:Object.values(amounts).reduce((total, amount) => total + amount, 0), globalTemperatureK:clamp(Number(temperatureK) || 293, 4, 1500), thermalEnergy:this.thermalEnergyAt(cell.x, cell.y), temperatureK:this.thermalTemperatureAt(cell.x, cell.y, temperatureK, thermalZones) };
   }
 
   consumeWithinRadius(speciesId, centerX, centerY, radius, maximumAmount) {
@@ -170,6 +253,7 @@ export class GasField {
   }
 
   step({ dt, temperatureK=293, airEnabled=false, species={}, fans=[], thermalZones=[] }) {
+    this.conductThermal(dt);
     const delta = new Map();
     const change = (x, y, id, amount) => {
       if (Math.abs(amount) <= 1e-15) return;
@@ -183,7 +267,7 @@ export class GasField {
     for (const [key, cell] of this.cells) {
       const [x, y] = parseKey(key);
       const neighbors = this.neighbors(x, y);
-      const cellTemperatureK = localTemperature(this.pointForCell(x, y), temperatureK, thermalZones);
+      const cellTemperatureK = this.thermalTemperatureAt(x, y, temperatureK, thermalZones);
       for (const [id, amount] of cell) {
         const profile = species[id] || {};
         const diffusion = clamp(Number(profile.diffusion) || .08, 0, .24) * Math.sqrt(cellTemperatureK / 293);
@@ -227,12 +311,13 @@ export class GasField {
   }
 
   serialize() {
-    return { bounds:{ ...this.bounds }, cellSize:this.cellSize, cells:this.activeCells() };
+    return { bounds:{ ...this.bounds }, cellSize:this.cellSize, cells:this.activeCells(), thermalCells:this.activeThermalCells() };
   }
 
   static restore(snapshot) {
     const field = new GasField({ ...snapshot.bounds, cellSize:snapshot.cellSize });
     for (const entry of snapshot.cells || []) for (const [id, amount] of Object.entries(entry.species || {})) field.add(entry.x, entry.y, id, amount);
+    for (const entry of snapshot.thermalCells || []) field.addThermal(entry.x, entry.y, entry.energy);
     return field;
   }
 }
