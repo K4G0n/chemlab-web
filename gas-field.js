@@ -55,7 +55,10 @@ function spanWagnerEquilibriumPressureAtm(boundary, temperatureK) {
   const criticalTemperatureK = Number(boundary.criticalTemperatureK);
   const criticalPressure = Number(boundary.criticalPressure);
   const terms = boundary.terms;
-  if (!Number.isFinite(minimumK) || !Number.isFinite(maximumK) || temperature < minimumK || temperature > maximumK
+  // A vapor-pressure curve terminates at the critical point: liquid and vapor
+  // are no longer distinct there, so do not turn the endpoint into a fake
+  // condensed phase gate.
+  if (!Number.isFinite(minimumK) || !Number.isFinite(maximumK) || temperature < minimumK || temperature >= maximumK
     || !Number.isFinite(criticalTemperatureK) || !Number.isFinite(criticalPressure) || !Array.isArray(terms)) return null;
   const theta = 1 - temperature / criticalTemperatureK;
   const exponent = terms.reduce((total, term) => {

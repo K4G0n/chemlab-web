@@ -224,3 +224,14 @@ Extend the same CO₂-only, source-bounded phase model with the separate NIST li
 ## Exact next step
 
 Keep the CO₂ source-bounded solid-vapor and liquid-vapor boundaries intact. The next separately scoped phase slice should add another small species only after locating a primary source with bounded correlation coefficients and explicit units; do not extrapolate any existing segment or add a general equation of state.
+
+## Latest verified batch
+
+- TDD RED: added the exact critical-point regression to the existing CO₂ liquid-vapor test. It failed first because the Span–Wagner gate classified `304.1282 K / 72.8 atm` as condensed.
+- TDD GREEN: the source-bounded liquid-vapor correlation now treats its upper critical-temperature endpoint as unavailable. The endpoint and all higher temperatures no longer fabricate a liquid-vapor/condensed classification; this preserves the stated boundary that supercritical conditions are unsupported.
+- Tests: focused `node --test tests/gas-field.test.mjs tests/gas-registry.test.mjs` passed (42 tests); full `node --test tests/*.test.mjs` passed (203 tests). `node --input-type=module --check < game.js`, `node --check gas-field.js`, `node --check gas-registry.js`, and `git diff --check` passed.
+- Browser: a fresh local origin loaded the changed `gas-field.js` (`temperature >= maximumK` present). Visible Compounds selection and condition controls reached the 305 K / 72.80 atm above-critical state, and visible LOAD/SAVE preserved its one-mole field scene with zero Matter bodies. The headless browser throttled requestAnimationFrame, so it did not advance the loaded scene; no runtime-spreading claim is made for this batch. The exact endpoint behavior is covered by the failing-then-passing executable regression.
+
+## Exact next step
+
+Keep the CO₂ source-bounded solid-vapor and liquid-vapor boundaries intact. Before another phase-data slice, resolve the headless browser animation-throttling limitation or use an interactive local browser session so the next phase transition has live runtime evidence in addition to tests. Do not extrapolate any existing segment or add a general equation of state.

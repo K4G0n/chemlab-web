@@ -313,6 +313,11 @@ test('a source-bounded CO2 liquid-vapor correlation takes over above the triple 
   assert.equal(triple.condensed, true);
   assert.equal(Number(triple.equilibriumPressureAtm.toFixed(3)), 5.109);
 
+  const critical = phaseGateAtConditions(profile, { temperatureK:304.1282, pressureAtm:72.8 });
+  assert.equal(critical.available, false);
+  assert.equal(critical.condensed, false);
+  assert.equal(critical.equilibriumPressureAtm, null);
+
   const supercritical = phaseGateAtConditions(profile, { temperatureK:304.2, pressureAtm:80 });
   assert.equal(supercritical.available, false);
   assert.equal(supercritical.equilibriumPressureAtm, null);
