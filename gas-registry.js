@@ -88,7 +88,12 @@ export const CURATED_ROOM_TEMPERATURE_GASES = Object.freeze([
   { id:'C3HF7', name:'1,1,1,2,3,3,3-Heptafluoropropane', formula:'C₃HF₇', state:'gas', molarMass:170.0289, phaseLimitKind:'normal boiling point', phaseLimitK:255, diffusion:.07, source:`${NIST}C431890&Mask=4` },
   { id:'C3ClF7', name:'2-Chloroheptafluoropropane', formula:'C₃ClF₇', state:'gas', molarMass:204.474, phaseLimitKind:'normal boiling point', phaseLimitK:271, diffusion:.07, source:`${NIST}C76186&Mask=4` },
   { id:'CHCl2F', name:'Fluorodichloromethane', formula:'CHCl₂F', state:'gas', molarMass:102.923, phaseLimitKind:'normal boiling point', phaseLimitK:282, diffusion:.09, source:`${NIST}C75434&Mask=4` },
-  { id:'C2Cl2F4', name:'1,2-Dichlorotetrafluoroethane', formula:'C₂Cl₂F₄', state:'gas', molarMass:170.921, phaseLimitKind:'normal boiling point', phaseLimitK:276.9, diffusion:.07, source:`${NIST}C76142&Mask=4` }
+  { id:'C2Cl2F4', name:'1,2-Dichlorotetrafluoroethane', formula:'C₂Cl₂F₄', state:'gas', molarMass:170.921, phaseLimitKind:'normal boiling point', phaseLimitK:276.9, diffusion:.07, source:`${NIST}C76142&Mask=4` },
+  { id:'CH2O', name:'Formaldehyde', formula:'CH₂O', state:'gas', molarMass:30.026, phaseLimitKind:'normal boiling point', phaseLimitK:253.85, diffusion:.16, source:`${NIST}C50000&Mask=4` },
+  { id:'CH3SH', name:'Methanethiol', formula:'CH₃SH', state:'gas', molarMass:48.1075, phaseLimitKind:'normal boiling point', phaseLimitK:279.1, diffusion:.13, source:`${NIST}C74931&Mask=4` },
+  { id:'C3H2F6_136', name:'1,1,1,3,3,3-Hexafluoropropane', formula:'C₃H₂F₆', state:'gas', molarMass:152.039, phaseLimitKind:'normal boiling point', phaseLimitK:272.1, diffusion:.08, source:`${NIST}C690391&Mask=4` },
+  { id:'C3H2F6_1233', name:'1,1,1,2,3,3-Hexafluoropropane', formula:'C₃H₂F₆', state:'gas', molarMass:152.039, phaseLimitKind:'normal boiling point', phaseLimitK:279.7, diffusion:.08, source:`${NIST}C431630&Mask=4` },
+  { id:'PF5', name:'Phosphorus pentafluoride', formula:'PF₅', state:'gas', molarMass:125.9658, phaseLimitKind:'normal boiling point', phaseLimitK:188.3, diffusion:.09, source:`${NIST}C7647190&Mask=4` }
 ]);
 
 const GAS_BY_ID = new Map(CURATED_ROOM_TEMPERATURE_GASES.map(gas => [gas.id, gas]));

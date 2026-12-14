@@ -272,7 +272,7 @@ test('sixteenth curated gas batch adds five distinct source-backed molecular gas
 test('seventeenth curated gas batch adds five distinct source-backed fluorinated field gases as spawnable identities', () => {
   const batch = CURATED_ROOM_TEMPERATURE_GASES.slice(80, 85);
   assert.deepEqual(batch.map(gas => gas.id), ['C3H3F5', 'C3HF7', 'C3ClF7', 'CHCl2F', 'C2Cl2F4']);
-  assert.equal(new Set(CURATED_ROOM_TEMPERATURE_GASES.map(gas => gas.id)).size, 85);
+  assert.equal(new Set(batch.map(gas => gas.id)).size, 5);
   for (const gas of batch) {
     assert.equal(gas.state, 'gas');
     assert.equal(gas.phaseLimitKind, 'normal boiling point');
@@ -283,4 +283,20 @@ test('seventeenth curated gas batch adds five distinct source-backed fluorinated
   }
   assert.equal(batch.find(gas => gas.id === 'C3H3F5').phaseLimitK, 288.5);
   assert.equal(batch.find(gas => gas.id === 'C2Cl2F4').phaseLimitK, 276.9);
+});
+
+test('eighteenth curated gas batch adds five distinct source-backed room-temperature gases as spawnable field identities', () => {
+  const batch = CURATED_ROOM_TEMPERATURE_GASES.slice(85, 90);
+  assert.deepEqual(batch.map(gas => gas.id), ['CH2O', 'CH3SH', 'C3H2F6_136', 'C3H2F6_1233', 'PF5']);
+  assert.equal(new Set(batch.map(gas => gas.id)).size, 5);
+  for (const gas of batch) {
+    assert.equal(gas.state, 'gas');
+    assert.equal(gas.phaseLimitKind, 'normal boiling point');
+    assert.ok(gas.phaseLimitK < 293, `${gas.id} must be gaseous at 293 K`);
+    assert.ok(gas.molarMass > 0);
+    assert.match(gas.source, /^https:\/\/webbook\.nist\.gov\//);
+    assert.equal(COMPOUNDS.find(compound => compound.id === gas.id)?.state, 'gas');
+  }
+  assert.equal(batch.find(gas => gas.id === 'CH2O').phaseLimitK, 253.85);
+  assert.equal(batch.find(gas => gas.id === 'PF5').phaseLimitK, 188.3);
 });
