@@ -252,7 +252,7 @@ export class GasField {
       .filter(([nx, ny]) => nx >= 0 && nx < this.columns && ny >= 0 && ny < this.rows);
   }
 
-  step({ dt, temperatureK=293, airEnabled=false, species={}, fans=[], thermalZones=[] }) {
+  step({ dt, temperatureK=293, pressureAtm=1, airEnabled=false, species={}, fans=[], thermalZones=[] }) {
     this.conductThermal(dt);
     const delta = new Map();
     const change = (x, y, id, amount) => {
@@ -270,6 +270,13 @@ export class GasField {
       const cellTemperatureK = this.thermalTemperatureAt(x, y, temperatureK, thermalZones);
       for (const [id, amount] of cell) {
         const profile = species[id] || {};
+        // The registry has one-atmosphere phase limits, not a full equation of
+        // state. Below that limit at the represented 1 atm, retain quantity in
+        // the cell as a condensed educational inventory until it is reheated.
+        const condensedAtOneAtmosphere = Math.abs((Number(pressureAtm) || 1) - 1) <= .05
+          && Number.isFinite(Number(profile.phaseLimitK))
+          && cellTemperatureK < Number(profile.phaseLimitK);
+        if (condensedAtOneAtmosphere) continue;
         const diffusion = clamp(Number(profile.diffusion) || .08, 0, .24) * Math.sqrt(cellTemperatureK / 293);
         const spread = Math.min(amount, amount * diffusion * Math.max(0, dt));
         if (spread > 0 && neighbors.length) {

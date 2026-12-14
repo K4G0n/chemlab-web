@@ -212,12 +212,12 @@ test('curated gas profiles supply the field with source-backed molar mass and bo
   assert.equal(CURATED_ROOM_TEMPERATURE_GASES.find(gas => gas.id === 'Kr').phaseLimitK, 119.78);
   assert.equal(CURATED_ROOM_TEMPERATURE_GASES.find(gas => gas.id === 'Xe').phaseLimitK, 165.02);
   assert.ok(helium.diffusion > xenon.diffusion);
-  assert.deepEqual(gasRegistryProfile('CO2'), { molarMass:44.0095, diffusion:.12 });
+  assert.deepEqual(gasRegistryProfile('CO2'), { molarMass:44.0095, diffusion:.12, phaseLimitKind:'triple point', phaseLimitK:216.58 });
   assert.equal(gasRegistryProfile('NO2'), null);
 });
 
 test('field profile prefers curated values while retaining existing catalog gas fallbacks', () => {
-  assert.deepEqual(fieldGasProfile('Ar', { molarMass:999, diffusion:.01 }), { molarMass:39.948, diffusion:.16 });
+  assert.deepEqual(fieldGasProfile('Ar', { molarMass:999, diffusion:.01 }), { molarMass:39.948, diffusion:.16, phaseLimitKind:'normal boiling point', phaseLimitK:87.28 });
   assert.deepEqual(fieldGasProfile('NO2', { molarMass:46.0055, diffusion:.11 }), { molarMass:46.0055, diffusion:.11 });
 });
 

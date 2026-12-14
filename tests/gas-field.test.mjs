@@ -45,6 +45,20 @@ test('a one-mole cloud spreads through vacuum without creating or losing substan
   assert.ok(field.activeCells('H2').length > 1);
 });
 
+test('a field gas below its one-atmosphere phase limit remains a conserved condensed cell until reheated', () => {
+  const field = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });
+  field.deposit('CO2', 55, 55, 1);
+  const profile = { CO2:{ diffusion:.2, molarMass:44.01, phaseLimitK:216.58, phaseLimitKind:'triple point' } };
+
+  field.step({ dt:1, temperatureK:200, pressureAtm:1, airEnabled:false, species:profile });
+  assert.equal(field.activeCells('CO2').length, 1);
+  assert.equal(field.inspectAtPoint(55, 55, { temperatureK:200, pressureAtm:1, species:profile }).species.CO2, 1);
+
+  field.step({ dt:1, temperatureK:293, pressureAtm:1, airEnabled:false, species:profile });
+  assert.ok(field.activeCells('CO2').length > 1);
+  assert.equal(Number(field.totalMoles('CO2').toFixed(12)), 1);
+});
+
 test('atmospheric buoyancy biases light and dense gases in opposite directions while conserving each species', () => {
   const field = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });
   field.deposit('H2', 50, 50, 1);

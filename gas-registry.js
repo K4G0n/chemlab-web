@@ -110,7 +110,7 @@ const GAS_BY_ID = new Map(CURATED_ROOM_TEMPERATURE_GASES.map(gas => [gas.id, gas
 
 export function gasRegistryProfile(id) {
   const gas = GAS_BY_ID.get(id);
-  return gas ? { molarMass:gas.molarMass, diffusion:gas.diffusion } : null;
+  return gas ? { molarMass:gas.molarMass, diffusion:gas.diffusion, phaseLimitKind:gas.phaseLimitKind, phaseLimitK:gas.phaseLimitK } : null;
 }
 
 export function fieldGasProfile(id, fallback = {}) {

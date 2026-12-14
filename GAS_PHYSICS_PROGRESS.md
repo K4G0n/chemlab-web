@@ -6,7 +6,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Current phase
 
-**Phase 1 — atmosphere/environment foundation: persistent local thermal-energy and field-reaction slice complete.**
+**Phase 1 — atmosphere/environment foundation and educational one-atmosphere thermal phase gate complete.**
 
 ## Completed evidence baseline
 
@@ -177,4 +177,11 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Exact next step
 
-The curated 100-gas target, normal-mode legacy save migration, cell inspection, persistent thermal-energy transport, and local thermal reaction gating are complete. Preserve all five; the next separately scoped gas-field capability should define thermal phase-transition semantics or migrate another explicitly defined legacy representation, without adding registry padding.
+The curated 100-gas target, normal-mode legacy save migration, cell inspection, persistent thermal-energy transport, local thermal reaction gating, and the bounded one-atmosphere phase gate are complete. Preserve all six; the next separately scoped gas-field capability should define a fuller pressure-aware phase model or migrate another explicitly defined legacy representation, without adding registry padding.
+
+## Latest verified batch
+
+- TDD recovery evidence: the inherited suite was red on the two existing registry-profile assertions because runtime profiles now deliberately expose phase metadata. Updating those expectations to specify the source-backed phase fields made the focused suite green; the already-present cold-CO₂ field behavior test remains the executable phase-gate regression check.
+- TDD GREEN: curated field profiles now include NIST-backed `phaseLimitKind` and `phaseLimitK`. At approximately 1 atm only, a field cell below its profile's documented limit remains a conserved, non-diffusing educational condensed inventory; reheating above the limit resumes ordinary field transport. This is explicitly not a general equation-of-state or calibrated phase simulation.
+- Tests: focused `node --test tests/gas-field.test.mjs tests/gas-registry.test.mjs` passed (36 tests); full `node --test tests/*.test.mjs` passed (196 tests). `node --input-type=module --check < game.js`, `node --check gas-field.js`, `node --check gas-registry.js`, and `git diff --check` passed.
+- Browser on fresh origin `http://127.0.0.1:4179/?phase-transition=1`: selected visible CO₂ in the Compounds catalog, set the visible global temperature to 200 K, and spawned using cursor movement plus E. The visible Save snapshot recorded Air OFF, zero Matter bodies, one CO₂ field cell, and exactly `1.000 mol`. After raising the visible temperature to 293 K and running about 1.2 seconds, Save recorded 81 CO₂ cells, zero Matter bodies, and `0.999999999675466 mol` total (floating-point equivalent of 1 mol).
