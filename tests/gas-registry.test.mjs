@@ -457,6 +457,23 @@ test('xenon retains its source-bounded liquid-vapor Antoine segment instead of o
   }]);
 });
 
+test('sulfur dioxide retains both source-bounded liquid-vapor Antoine segments instead of only a one-atmosphere threshold', () => {
+  const sulfurDioxide = gasRegistryProfile('SO2');
+
+  assert.deepEqual(sulfurDioxide.phaseBoundaries, [
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[177.7,263],
+      A:3.48586, B:668.225, C:-72.252,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7446095&Mask=4&Type=ANTOINE&Plot=on'
+    },
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[263,414.9],
+      A:4.37798, B:966.575, C:-42.071,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7446095&Mask=4&Type=ANTOINE&Plot=on'
+    }
+  ]);
+});
+
 test('the curated field-gas registry marks Neon for conserved normal-mode spawning even below its periodic-table boiling point', () => {
   assert.equal(isCuratedFieldGas('Ne'), true);
   assert.equal(isCuratedFieldGas('NO2'), false);

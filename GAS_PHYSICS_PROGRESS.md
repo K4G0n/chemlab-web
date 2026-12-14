@@ -291,3 +291,15 @@ Keep the CO₂, N₂, O₂, Ar, Ne, and Kr source-bounded phase records intact. 
 ## Exact next step
 
 Keep the CO₂, N₂, O₂, Ar, Ne, Kr, and Xe source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+
+## Latest verified batch
+
+- TDD RED: added the sulfur-dioxide registry assertion and ran it before implementation. It failed because the `SO2` profile had no `phaseBoundaries` data.
+- TDD GREEN: sulfur dioxide now retains both NIST Chemistry WebBook bounded liquid–vapor Antoine records: `177.7–263 K`, `A=3.48586`, `B=668.225`, `C=-72.252`; and `263–414.9 K`, `A=4.37798`, `B=966.575`, `C=-42.071`. Both use `log10(P/bar) = A − B/(T + C)` and are consumed by the existing bounded phase gate with no equation of state or out-of-range extrapolation. The lower segment evaluates to `0.525712 atm` at `250 K`.
+- Source: NIST Chemistry WebBook sulfur dioxide Antoine records, CAS `7446-09-5`, `https://webbook.nist.gov/cgi/cbook.cgi?ID=C7446095&Mask=4&Type=ANTOINE&Plot=on`.
+- Tests: targeted RED failed for the expected missing boundary, then passed after the minimum profile-data change. Focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (50 tests); full `node --test tests/*.test.mjs` passed (211 tests). `node --input-type=module --check < game.js`, `node --check gas-field.js`, `node --check gas-registry.js`, and `git diff --check` passed.
+- Browser on fresh local origin `http://127.0.0.1:4192/?so2-phase=1`: using the visible Compounds catalog, editable temperature/pressure controls, cursor placement plus E-to-spawn, and SAVE, SO₂ at `250 K / 1.00 atm` saved as one exactly `1.000 mol` condensed field cell with zero Matter bodies and Air OFF. After a visible Clear confirmation and respawn at `250 K / 0.25 atm`, SAVE recorded 73 SO₂ field cells, zero Matter bodies, Air OFF, and `0.999999999605899 mol`, verifying the live low-pressure spreading side.
+
+## Exact next step
+
+Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, and SO₂ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
