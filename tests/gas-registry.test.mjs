@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CURATED_ROOM_TEMPERATURE_GASES, fieldGasProfile, gasRegistryProfile } from '../gas-registry.js';
+import { CURATED_ROOM_TEMPERATURE_GASES, fieldGasProfile, gasRegistryProfile, isCuratedFieldGas } from '../gas-registry.js';
 import { COMPOUNDS } from '../chemistry.js';
 
 test('first curated gas batch contains five unique noble-gas identities that are gaseous at 293 K', () => {
@@ -425,4 +425,19 @@ test('argon retains its source-bounded liquid-vapor Antoine segment instead of o
     A:3.29555, B:215.24, C:-22.233,
     source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7440371&Mask=4&Type=ANTOINE&Plot=on'
   }]);
+});
+
+test('neon retains its source-bounded liquid-vapor Antoine segment instead of only a one-atmosphere threshold', () => {
+  const neon = gasRegistryProfile('Ne');
+
+  assert.deepEqual(neon.phaseBoundaries, [{
+    kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[15.9,27],
+    A:3.75641, B:95.599, C:-1.503,
+    source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7440019&Mask=4&Type=ANTOINE&Plot=on'
+  }]);
+});
+
+test('the curated field-gas registry marks Neon for conserved normal-mode spawning even below its periodic-table boiling point', () => {
+  assert.equal(isCuratedFieldGas('Ne'), true);
+  assert.equal(isCuratedFieldGas('NO2'), false);
 });
