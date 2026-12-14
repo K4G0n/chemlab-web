@@ -279,3 +279,15 @@ Keep the CO₂, N₂, O₂, and Ar source-bounded phase records intact. The next
 ## Exact next step
 
 Keep the CO₂, N₂, O₂, Ar, Ne, and Kr source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating its bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+
+## Latest verified batch
+
+- TDD RED: added the Xenon phase-boundary registry assertion and ran it before implementation. It failed because the `Xe` profile had no `phaseBoundaries` data.
+- TDD GREEN: xenon now retains NIST Chemistry WebBook's bounded liquid-vapor Antoine record: `log10(P/bar) = A − B/(T + C)`, `161.70–184.70 K`, `A=3.80675`, `B=577.661`, `C=-13.0`. The existing generic Antoine gate consumes this source record without a general equation of state or out-of-range extrapolation. At `170 K`, the declared curve evaluates to `1.323317 atm`.
+- Source: NIST Chemistry WebBook xenon Antoine record, CAS `7440-63-3`, `https://webbook.nist.gov/cgi/cbook.cgi?ID=C7440633&Mask=4&Type=ANTOINE&Plot=on`.
+- Tests: the targeted RED failed for the expected missing boundary; its GREEN rerun passed. Focused registry suite passed (31 tests); full `node --test tests/*.test.mjs` passed (210 tests). Module-grammar syntax check for `game.js`, syntax checks for `gas-field.js` and `gas-registry.js`, plus `git diff --check`, passed.
+- Browser on fresh interactive local origins using the visible Elements catalog, editable Temperature/Pressure controls, E-to-spawn handler, and SAVE button: at `170 K / 1.50 atm`, Xenon saved as one exactly `1.000 mol` field cell with zero Matter bodies and Air OFF, on the high-pressure condensed side. At `170 K / 1.00 atm`, Xenon spread into 60 field cells while retaining `0.9999999996762405 mol`, with zero Matter bodies and Air OFF. This browser-verifies both supported pressure sides of the bounded curve.
+
+## Exact next step
+
+Keep the CO₂, N₂, O₂, Ar, Ne, Kr, and Xe source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
