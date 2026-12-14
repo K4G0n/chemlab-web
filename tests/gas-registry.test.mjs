@@ -612,3 +612,25 @@ test('propene retains its source-bounded liquid-vapor Antoine segment instead of
     source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C115071&Mask=4&Type=ANTOINE&Plot=on'
   }]);
 });
+
+test('butane retains its three source-bounded liquid-vapor Antoine segments instead of only a one-atmosphere threshold', () => {
+  const butane = gasRegistryProfile('C4H10');
+
+  assert.deepEqual(butane.phaseBoundaries, [
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[135.42,212.89],
+      A:4.70812, B:1200.475, C:-13.013,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C106978&Mask=4&Type=ANTOINE&Plot=on'
+    },
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[272.66,425],
+      A:4.35576, B:1175.581, C:-2.071,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C106978&Mask=4&Type=ANTOINE&Plot=on'
+    },
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[195.11,272.81],
+      A:3.85002, B:909.65, C:-36.146,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C106978&Mask=4&Type=ANTOINE&Plot=on'
+    }
+  ]);
+});
