@@ -33,6 +33,26 @@ export function restoreEnvironment(snapshot) {
   return setAirEnabled(createEnvironment(), Boolean(snapshot?.airEnabled));
 }
 
+// Releases before the conserved field represented each normal-mode gas spawn as
+// four Matter circles. A legacy circle is therefore one quarter of that spawn's
+// 1.000 mol sample. This migration runs only for snapshots without `gasField`.
+export function migrateLegacyGasClouds(field, bodies, identityForBody, amountPerBody = .25) {
+  if (!(field instanceof GasField)) throw new TypeError('Legacy gas migration requires a GasField.');
+  const retained = [];
+  let migratedBodies = 0;
+  let migratedMoles = 0;
+  for (const body of bodies || []) {
+    if (body?.representation !== 'gas-cloud') { retained.push(body); continue; }
+    const id = identityForBody?.(body);
+    const { x, y } = body.position || {};
+    if (typeof id !== 'string' || !id || !Number.isFinite(x) || !Number.isFinite(y)) { retained.push(body); continue; }
+    field.deposit(id, x, y, amountPerBody);
+    migratedBodies += 1;
+    migratedMoles += amountPerBody;
+  }
+  return { bodies:retained, migratedBodies, migratedMoles };
+}
+
 export class GasField {
   constructor({ minX=-1800, minY=-300, maxX=3000, maxY=340, cellSize=28 } = {}) {
     if (!(maxX > minX && maxY > minY && cellSize > 0)) throw new RangeError('Gas-field bounds and cell size must be positive.');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AIR_COMPOSITION, GasField, createEnvironment, restoreEnvironment, serializeEnvironment, setAirEnabled } from '../gas-field.js';
+import { AIR_COMPOSITION, GasField, createEnvironment, migrateLegacyGasClouds, restoreEnvironment, serializeEnvironment, setAirEnabled } from '../gas-field.js';
 
 test('environment starts as vacuum and air toggling is idempotent without touching spawned gas', () => {
   const environment = createEnvironment();
@@ -109,4 +109,22 @@ test('localized field consumption withdraws a nearby gas quantity exactly once w
   assert.equal(field.consumeWithinRadius('CO2', 20, 20, 20, 1), 0);
   assert.equal(Number(field.totalMoles('CO2').toFixed(12)), .6);
   assert.equal(field.activeCells('CO2').length, 1);
+});
+
+test('legacy normal-mode four-circle gas spawns migrate into one conserved mole without retaining Matter bodies', () => {
+  const field = new GasField({ minX:0, minY:0, maxX:200, maxY:100, cellSize:10 });
+  const bodies = [
+    { representation:'gas-cloud', position:{ x:45, y:50 }, item:{ kind:'compound', data:{ id:'CO2' } } },
+    { representation:'gas-cloud', position:{ x:55, y:50 }, item:{ kind:'compound', data:{ id:'CO2' } } },
+    { representation:'gas-cloud', position:{ x:45, y:60 }, item:{ kind:'compound', data:{ id:'CO2' } } },
+    { representation:'gas-cloud', position:{ x:55, y:60 }, item:{ kind:'compound', data:{ id:'CO2' } } },
+    { representation:'solid-chunk', position:{ x:150, y:50 }, item:{ kind:'compound', data:{ id:'BaO' } } }
+  ];
+
+  const migrated = migrateLegacyGasClouds(field, bodies, body => body.item.data.id);
+
+  assert.equal(migrated.migratedBodies, 4);
+  assert.equal(migrated.migratedMoles, 1);
+  assert.equal(Number(field.totalMoles('CO2').toFixed(12)), 1);
+  assert.deepEqual(migrated.bodies.map(body => body.item.data.id), ['BaO']);
 });

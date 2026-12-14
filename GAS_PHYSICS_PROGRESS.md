@@ -32,7 +32,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Known legacy limitations
 
-- Existing saved scenes with legacy Matter gas spheres retain their old representation; only new normal-mode gas spawns use the field.
+- Legacy normal-mode saves that used the prior four-circle gas representation now migrate each historical four-body spawn into one conserved 1.000 mol field sample when loaded. Quantum-mode and malformed legacy gas-body records are preserved rather than guessed.
 - Field gas has no direct selection/inspection or dedicated local-temperature control.
 - Only binary gas + material-ledger rules have been migrated in this first reaction slice; unary gas-field reactions and simultaneous multi-gas cloud reactions remain out of scope.
 - Compound gas molar masses have not yet been curated for Air buoyancy; element gases use parsed atomic masses.
@@ -148,7 +148,11 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - TDD GREEN: added NIST-backed 1-chloro-1,1-difluoroethane, bromochlorodifluoromethane, bromopentafluoroethane, sulfur tetrafluoride, and chlorine pentafluoride profiles plus five explicit single educational gas catalog records. The registry has reached the requested 100 unique source-backed room-temperature gases; bounded diffusion remains explicitly simulation-only.
 - Tests: focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (29 tests); full `node --test tests/*.test.mjs` passed (185 tests). `node --check gas-registry.js`, `node --check chemistry.js`, `node --check game.js`, and `git diff --check` passed.
 - Browser on a fresh local origin: all twentieth-batch species were visible in the Compounds catalog, selected through the live UI, and spawned via cursor placement plus E in Normal Mode. Save recorded Air OFF, `0` Matter bodies, and conserved field amounts of C₂H₃ClF₂ `0.999999994`, CBrClF₂ `0.999999995`, C₂BrF₅ `0.999999995`, SF₄ `0.999999996`, and ClF₅ `0.999999996` mol (`4.999999977` total; floating-point equivalents of five 1 mol spawns).
+- TDD RED: added the legacy normal-mode four-circle save test. It failed first because `migrateLegacyGasClouds` was not exported from `gas-field.js`.
+- TDD GREEN: normal-mode saves without a `gasField` now remove only well-formed legacy `gas-cloud` records, depositing each historical circle as 0.250 mol so the old four-circle spawn becomes exactly 1.000 mol. The migration does not guess at malformed records or quantum-mode saves, and the load toast reports the converted amount.
+- Tests: focused `node --test tests/gas-field.test.mjs` passed (8 tests); full `node --test tests/*.test.mjs` passed (186 tests). Module-grammar syntax checks for `game.js` and `gas-field.js`, plus `git diff --check`, passed.
+- Browser on a fresh cache-busted local origin: loaded a crafted legacy normal-mode save through the visible **LOAD** control, then used **SAVE** to inspect its serializable state. The load toast said `Legacy gas scene migrated: 1.000 mol field gas.`; the saved scene contained `0` Matter bodies, Air OFF, four diffusing CO₂ field cells, and exactly `1.000 mol` total.
 
 ## Exact next step
 
-The curated 100-gas target is complete. Preserve the verified registry and continue only with a separately scoped gas-field capability or legacy-save migration task; do not pad the registry beyond the target without a new request.
+The curated 100-gas target and normal-mode legacy save migration are complete. Preserve both; the next separately scoped gas-field capability should be field-gas inspection/direct selection or a safe migration for one remaining explicitly defined legacy representation, not additional registry padding.
