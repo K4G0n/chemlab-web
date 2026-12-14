@@ -43,7 +43,12 @@ export const CURATED_ROOM_TEMPERATURE_GASES = Object.freeze([
   { id:'CH3OCH3', name:'Dimethyl ether', formula:'CH₃OCH₃', state:'gas', molarMass:46.0684, phaseLimitKind:'normal boiling point', phaseLimitK:248.2, diffusion:.13, source:`${NIST}C115106&Mask=4` },
   { id:'CH2CHCl', name:'Vinyl chloride', formula:'C₂H₃Cl', state:'gas', molarMass:62.498, phaseLimitKind:'normal boiling point', phaseLimitK:259.4, diffusion:.11, source:`${NIST}C75014&Mask=4` },
   { id:'CH3Br', name:'Bromomethane', formula:'CH₃Br', state:'gas', molarMass:94.938, phaseLimitKind:'normal boiling point', phaseLimitK:276.9, diffusion:.09, source:`${NIST}C74839&Mask=4` },
-  { id:'C2H5Cl', name:'Chloroethane', formula:'C₂H₅Cl', state:'gas', molarMass:64.514, phaseLimitKind:'normal boiling point', phaseLimitK:285.5, diffusion:.10, source:`${NIST}C75003&Mask=4` }
+  { id:'C2H5Cl', name:'Chloroethane', formula:'C₂H₅Cl', state:'gas', molarMass:64.514, phaseLimitKind:'normal boiling point', phaseLimitK:285.5, diffusion:.10, source:`${NIST}C75003&Mask=4` },
+  { id:'CHF3', name:'Fluoroform', formula:'CHF₃', state:'gas', molarMass:70.0138, phaseLimitKind:'normal boiling point', phaseLimitK:188.7, diffusion:.11, source:`${NIST}C75467&Mask=4` },
+  { id:'CH2F2', name:'Difluoromethane', formula:'CH₂F₂', state:'gas', molarMass:52.0234, phaseLimitKind:'normal boiling point', phaseLimitK:221.6, diffusion:.13, source:`${NIST}C75105&Mask=4` },
+  { id:'CCl2F2', name:'Dichlorodifluoromethane', formula:'CCl₂F₂', state:'gas', molarMass:120.914, phaseLimitKind:'normal boiling point', phaseLimitK:243.4, diffusion:.08, source:`${NIST}C75718&Mask=4` },
+  { id:'C2HF5', name:'Pentafluoroethane', formula:'C₂HF₅', state:'gas', molarMass:120.0214, phaseLimitKind:'normal boiling point', phaseLimitK:227, diffusion:.08, source:`${NIST}C354336&Mask=4` },
+  { id:'C2H2F4', name:'Norflurane', formula:'C₂H₂F₄', state:'gas', molarMass:102.0309, phaseLimitKind:'normal boiling point', phaseLimitK:246.6, diffusion:.09, source:`${NIST}C811972&Mask=4` }
 ]);
 
 const GAS_BY_ID = new Map(CURATED_ROOM_TEMPERATURE_GASES.map(gas => [gas.id, gas]));
