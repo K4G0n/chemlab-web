@@ -488,3 +488,13 @@ test('the curated field-gas registry marks Neon for conserved normal-mode spawni
   assert.equal(isCuratedFieldGas('Ne'), true);
   assert.equal(isCuratedFieldGas('NO2'), false);
 });
+
+test('hydrogen retains its source-bounded liquid-vapor Antoine segment instead of only a one-atmosphere threshold', () => {
+  const hydrogen = gasRegistryProfile('H2');
+
+  assert.deepEqual(hydrogen.phaseBoundaries, [{
+    kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[21.01,32.27],
+    A:3.54314, B:99.395, C:7.726,
+    source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C1333740&Mask=4&Type=ANTOINE&Plot=on'
+  }]);
+});

@@ -314,4 +314,16 @@ Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, and SO₂ source-bounded phase recor
 
 ## Exact next step
 
-Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, and CH₄ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, and H₂ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+
+## Latest verified batch
+
+- TDD RED: added the hydrogen phase-boundary registry assertion and ran it before implementation. It failed because the `H2` profile had no `phaseBoundaries` data.
+- TDD GREEN: hydrogen now retains NIST Chemistry WebBook's bounded liquid–vapor Antoine record: `log10(P/bar) = A − B/(T + C)`, valid only from `21.01–32.27 K`, with `A=3.54314`, `B=99.395`, and `C=7.726`. The shared bounded Antoine phase gate consumes the declared data without a general equation of state or out-of-range extrapolation. At `25 K`, the record evaluates to `3.205918 bar` = `3.163995 atm`.
+- Source: NIST Chemistry WebBook hydrogen Antoine record, CAS `1333-74-0`, `https://webbook.nist.gov/cgi/cbook.cgi?ID=C1333740&Mask=4&Type=ANTOINE&Plot=on`.
+- Tests: targeted RED failed for the expected missing boundary; targeted registry test passed after the minimal profile-data change. Focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (52 tests); full `node --test tests/*.test.mjs` passed (213 tests). Module-grammar syntax check for `game.js`, syntax checks for `gas-field.js` and `gas-registry.js`, plus `git diff --check`, passed.
+- Browser on fresh interactive local origins: through the visible Compounds catalog, editable Temperature/Pressure controls, cursor-move plus E-to-spawn handler, and SAVE button, H₂ at `25 K / 3.50 atm` saved as one exactly `1.000 mol` field cell with zero Matter bodies and Air OFF, on the high-pressure condensed side. A separate fresh `25 K / 2.50 atm` run spread into `60` field cells while retaining `0.9999999997862289 mol`, with zero Matter bodies and Air OFF. This browser-verifies both supported pressure sides of the bounded curve.
+
+## Exact next step
+
+Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, and H₂ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
