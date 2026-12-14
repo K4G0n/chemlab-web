@@ -285,3 +285,35 @@ test('the CO2 reference-point gate treats the documented triple point as a conde
 
   assert.equal(phaseGateAtConditions(profile, { temperatureK:216.58, pressureAtm:5.11 }).condensed, true);
 });
+
+test('a source-bounded CO2 liquid-vapor correlation takes over above the triple point without extrapolating past the critical point', () => {
+  const profile = {
+    phaseBoundaries:[{
+      kind:'liquid-vapor',
+      model:'SpanWagnerVaporPressure',
+      pressureUnit:'MPa',
+      temperatureRangeK:[216.58, 304.1282],
+      criticalTemperatureK:304.1282,
+      criticalPressure:7.3773,
+      terms:[[-7.0602087, 1], [1.9391218, 1.5], [-1.6463597, 2], [-3.2995634, 4]]
+    }]
+  };
+
+  const condensed = phaseGateAtConditions(profile, { temperatureK:273.15, pressureAtm:35 });
+  assert.equal(condensed.available, true);
+  assert.equal(condensed.condensed, true);
+  assert.equal(condensed.phaseLimitKind, 'liquid-vapor');
+  assert.equal(Number(condensed.equilibriumPressureAtm.toFixed(3)), 34.395);
+
+  const gaseous = phaseGateAtConditions(profile, { temperatureK:273.15, pressureAtm:30 });
+  assert.equal(gaseous.available, true);
+  assert.equal(gaseous.condensed, false);
+
+  const triple = phaseGateAtConditions(profile, { temperatureK:216.58, pressureAtm:5.11 });
+  assert.equal(triple.condensed, true);
+  assert.equal(Number(triple.equilibriumPressureAtm.toFixed(3)), 5.109);
+
+  const supercritical = phaseGateAtConditions(profile, { temperatureK:304.2, pressureAtm:80 });
+  assert.equal(supercritical.available, false);
+  assert.equal(supercritical.equilibriumPressureAtm, null);
+});

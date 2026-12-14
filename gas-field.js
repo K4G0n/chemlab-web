@@ -29,27 +29,57 @@ function localTemperature(point, globalTemperatureK = 293, thermalZones = []) {
 // A phase limit is only used at the pressure documented beside that value.
 // Outside its narrow reference band the sandbox preserves transport instead of
 // extrapolating an unsupported pressure/temperature phase diagram.
+function pressureInAtm(pressure, unit) {
+  const sourcePressure = Number(pressure);
+  if (!Number.isFinite(sourcePressure) || sourcePressure <= 0) return null;
+  if (unit === 'atm') return sourcePressure;
+  if (unit === 'bar') return sourcePressure / 1.01325;
+  if (unit === 'MPa') return sourcePressure * 9.869232667160128;
+  return null;
+}
+
 function antoineEquilibriumPressureAtm(boundary, temperatureK) {
-  if (boundary?.model !== 'Antoine' || !['atm', 'bar'].includes(boundary?.pressureUnit)) return null;
+  if (boundary?.model !== 'Antoine') return null;
   const [minimumK, maximumK] = boundary.temperatureRangeK || [];
   const temperature = clamp(Number(temperatureK) || 293, 4, 1500);
   const A = Number(boundary.A), B = Number(boundary.B), C = Number(boundary.C);
   if (!Number.isFinite(minimumK) || !Number.isFinite(maximumK) || temperature < minimumK || temperature > maximumK
     || !Number.isFinite(A) || !Number.isFinite(B) || !Number.isFinite(C) || temperature + C === 0) return null;
-  const sourcePressure = 10 ** (A - B / (temperature + C));
-  const pressureAtm = boundary.pressureUnit === 'bar' ? sourcePressure / 1.01325 : sourcePressure;
-  return Number.isFinite(pressureAtm) && pressureAtm > 0 ? pressureAtm : null;
+  return pressureInAtm(10 ** (A - B / (temperature + C)), boundary.pressureUnit);
+}
+
+function spanWagnerEquilibriumPressureAtm(boundary, temperatureK) {
+  if (boundary?.model !== 'SpanWagnerVaporPressure') return null;
+  const [minimumK, maximumK] = boundary.temperatureRangeK || [];
+  const temperature = clamp(Number(temperatureK) || 293, 4, 1500);
+  const criticalTemperatureK = Number(boundary.criticalTemperatureK);
+  const criticalPressure = Number(boundary.criticalPressure);
+  const terms = boundary.terms;
+  if (!Number.isFinite(minimumK) || !Number.isFinite(maximumK) || temperature < minimumK || temperature > maximumK
+    || !Number.isFinite(criticalTemperatureK) || !Number.isFinite(criticalPressure) || !Array.isArray(terms)) return null;
+  const theta = 1 - temperature / criticalTemperatureK;
+  const exponent = terms.reduce((total, term) => {
+    const [coefficient, power] = term || [];
+    return Number.isFinite(Number(coefficient)) && Number.isFinite(Number(power)) ? total + Number(coefficient) * theta ** Number(power) : NaN;
+  }, 0);
+  return Number.isFinite(exponent) ? pressureInAtm(criticalPressure * Math.exp(criticalTemperatureK / temperature * exponent), boundary.pressureUnit) : null;
+}
+
+function equilibriumAtmForBoundary(boundary, temperatureK) {
+  return antoineEquilibriumPressureAtm(boundary, temperatureK) ?? spanWagnerEquilibriumPressureAtm(boundary, temperatureK);
 }
 
 export function phaseGateAtConditions(profile = {}, { temperatureK=293, pressureAtm=1 } = {}) {
-  const equilibriumPressureAtm = antoineEquilibriumPressureAtm(profile?.phaseBoundary, temperatureK);
-  if (equilibriumPressureAtm !== null) {
+  const boundaries = Array.isArray(profile?.phaseBoundaries) ? profile.phaseBoundaries : profile?.phaseBoundary ? [profile.phaseBoundary] : [];
+  for (const boundary of boundaries) {
+    const equilibriumPressureAtm = equilibriumAtmForBoundary(boundary, temperatureK);
+    if (equilibriumPressureAtm === null) continue;
     const available = Number.isFinite(Number(pressureAtm));
     return {
       available,
       condensed:available && Number(pressureAtm) >= equilibriumPressureAtm,
       phaseLimitK:null,
-      phaseLimitKind:profile.phaseBoundary.kind,
+      phaseLimitKind:boundary.kind,
       referencePressureAtm:null,
       equilibriumPressureAtm
     };
@@ -66,7 +96,7 @@ export function phaseGateAtConditions(profile = {}, { temperatureK=293, pressure
     phaseLimitK,
     phaseLimitKind:profile?.phaseLimitKind,
     referencePressureAtm,
-    ...(profile?.phaseBoundary ? { equilibriumPressureAtm:null } : {})
+    ...(boundaries.length ? { equilibriumPressureAtm:null } : {})
   };
 }
 

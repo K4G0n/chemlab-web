@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { labelLayout, normalSpawnCount, normalizedControlValue, synchronizedSampleTemperature, thermalSourcesForTools, thermalZonesForTools } from '../ui-behaviors.js';
 
 test('normal-mode gas spawning reserves one conserved cloud deposit while quantum mode remains microscopic', () => {
@@ -52,4 +53,11 @@ test('typed condition values clamp to each control range and snap to its step', 
   assert.equal(normalizedControlValue('1601', { min:4, max:1500, step:1 }), 1500);
   assert.equal(normalizedControlValue('2.236', { min:.1, max:5, step:.01 }), 2.24);
   assert.equal(normalizedControlValue('not-a-number', { min:0, max:20, step:.1, fallback:1 }), 1);
+});
+
+test('the visible pressure controls reach the CO2 liquid-vapor correlation range', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+
+  assert.match(html, /id="pressure" type="range" min="10" max="7500" step="1" value="100"/);
+  assert.match(html, /id="pressureOut" type="number" min="0\.1" max="75" step="0\.01" value="1"/);
 });

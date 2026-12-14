@@ -218,16 +218,28 @@ test('curated gas profiles supply the field with source-backed molar mass and bo
     phaseLimitKind:'triple point',
     phaseLimitK:216.58,
     phaseReferencePressureAtm:5.11,
-    phaseBoundary:{
-      kind:'sublimation',
-      model:'Antoine',
-      pressureUnit:'bar',
-      temperatureRangeK:[154.26,195.89],
-      A:6.81228,
-      B:1301.679,
-      C:-3.494,
-      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Type=ANTOINE&Units=CAL'
-    }
+    phaseBoundaries:[
+      {
+        kind:'sublimation',
+        model:'Antoine',
+        pressureUnit:'bar',
+        temperatureRangeK:[154.26,195.89],
+        A:6.81228,
+        B:1301.679,
+        C:-3.494,
+        source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Type=ANTOINE&Units=CAL'
+      },
+      {
+        kind:'liquid-vapor',
+        model:'SpanWagnerVaporPressure',
+        pressureUnit:'MPa',
+        temperatureRangeK:[216.58,304.1282],
+        criticalTemperatureK:304.1282,
+        criticalPressure:7.3773,
+        terms:[[-7.0602087,1],[1.9391218,1.5],[-1.6463597,2],[-3.2995634,4]],
+        source:'https://doi.org/10.1063/1.555991'
+      }
+    ]
   });
   assert.equal(gasRegistryProfile('NO2'), null);
 });
@@ -355,4 +367,22 @@ test('carbon dioxide preserves its source-backed triple-point pressure with its 
   assert.equal(carbonDioxide.phaseLimitK, 216.58);
   assert.equal(carbonDioxide.phaseReferencePressureAtm, 5.11);
   assert.equal(gasRegistryProfile('CO2').phaseReferencePressureAtm, 5.11);
+});
+
+test('carbon dioxide stores the Span-Wagner liquid-vapor boundary separately from its lower-temperature sublimation source', () => {
+  const profile = gasRegistryProfile('CO2');
+
+  assert.deepEqual(profile.phaseBoundaries, [
+    {
+      kind:'sublimation', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[154.26,195.89],
+      A:6.81228, B:1301.679, C:-3.494,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Type=ANTOINE&Units=CAL'
+    },
+    {
+      kind:'liquid-vapor', model:'SpanWagnerVaporPressure', pressureUnit:'MPa', temperatureRangeK:[216.58,304.1282],
+      criticalTemperatureK:304.1282, criticalPressure:7.3773,
+      terms:[[-7.0602087,1],[1.9391218,1.5],[-1.6463597,2],[-3.2995634,4]],
+      source:'https://doi.org/10.1063/1.555991'
+    }
+  ]);
 });
