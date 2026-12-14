@@ -326,4 +326,16 @@ Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, and H₂ source-bounde
 
 ## Exact next step
 
-Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, and H₂ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, H₂, and NH₃ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+
+## Latest verified batch
+
+- TDD RED: added the ammonia phase-boundary registry assertion and ran it before implementation. It failed because the `NH3` profile had no `phaseBoundaries` data.
+- TDD GREEN: ammonia now retains both NIST Chemistry WebBook bounded liquid–vapor Antoine records: `164.0–239.6 K`, `A=3.18757`, `B=506.713`, `C=-80.78`; and `239.6–371.5 K`, `A=4.86886`, `B=1113.928`, `C=-10.409`. Both use `log10(P/bar) = A − B/(T + C)` through the existing bounded phase gate, with no equation of state or out-of-range extrapolation.
+- Source: NIST Chemistry WebBook ammonia Antoine table, CAS `7664-41-7`, `https://webbook.nist.gov/cgi/cbook.cgi?ID=C7664417&Mask=4&Type=ANTOINE&Plot=on`. The live table lists both retained ranges and coefficients.
+- Tests: targeted RED failed for the expected missing boundary; after the minimal registry change, the targeted registry test and focused gas-registry/gas-field suites passed. Full `node --test tests/*.test.mjs` passed (214 tests); `node --input-type=module --check < game.js`, `node --check gas-field.js`, `node --check gas-registry.js`, and `git diff --check` passed.
+- Browser on fresh interactive local origins: using the visible Compounds catalog, editable Temperature/Pressure controls, E-to-spawn handler, and SAVE button, NH₃ at `250 K / 1.80 atm` saved as one exactly `1.000 mol` condensed field cell with zero Matter bodies and Air OFF. At `250 K / 1.00 atm`, an explicit visible pause/resume advanced the browser harness; SAVE then recorded `57` NH₃ field cells, zero Matter bodies, Air OFF, and `0.9999999999593797 mol`, verifying the live low-pressure transport side.
+
+## Exact next step
+
+Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, H₂, and NH₃ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
