@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AIR_COMPOSITION, GasField, createEnvironment, fieldConditionsAt, inspectGasAtPoint, migrateLegacyGasClouds, restoreEnvironment, serializeEnvironment, setAirEnabled } from '../gas-field.js';
+import { AIR_COMPOSITION, GasField, createEnvironment, fieldConditionsAt, inspectGasAtPoint, migrateLegacyGasClouds, phaseGateAtConditions, restoreEnvironment, serializeEnvironment, setAirEnabled } from '../gas-field.js';
 
 test('environment starts as vacuum and air toggling is idempotent without touching spawned gas', () => {
   const environment = createEnvironment();
@@ -230,4 +230,23 @@ test('legacy normal-mode four-circle gas spawns migrate into one conserved mole 
   assert.equal(migrated.migratedMoles, 1);
   assert.equal(Number(field.totalMoles('CO2').toFixed(12)), 1);
   assert.deepEqual(migrated.bodies.map(body => body.item.data.id), ['BaO']);
+});
+
+test('phase gate uses its documented reference pressure and leaves unsupported pressure conditions gaseous', () => {
+  const profile = { phaseLimitK:216.58, phaseLimitKind:'triple point', phaseReferencePressureAtm:5.11 };
+
+  assert.deepEqual(phaseGateAtConditions(profile, { temperatureK:200, pressureAtm:5.11 }), {
+    available:true,
+    condensed:true,
+    phaseLimitK:216.58,
+    phaseLimitKind:'triple point',
+    referencePressureAtm:5.11
+  });
+  assert.deepEqual(phaseGateAtConditions(profile, { temperatureK:200, pressureAtm:1 }), {
+    available:false,
+    condensed:false,
+    phaseLimitK:216.58,
+    phaseLimitKind:'triple point',
+    referencePressureAtm:5.11
+  });
 });

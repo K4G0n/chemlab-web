@@ -26,6 +26,25 @@ function localTemperature(point, globalTemperatureK = 293, thermalZones = []) {
   return clamp(base + adjustment, 4, 1500);
 }
 
+// A phase limit is only used at the pressure documented beside that value.
+// Outside its narrow reference band the sandbox preserves transport instead of
+// extrapolating an unsupported pressure/temperature phase diagram.
+export function phaseGateAtConditions(profile = {}, { temperatureK=293, pressureAtm=1 } = {}) {
+  const phaseLimitK = Number(profile?.phaseLimitK);
+  const referencePressureAtm = Number(profile?.phaseReferencePressureAtm ?? 1);
+  const toleranceAtm = Math.max(0, Number(profile?.phasePressureToleranceAtm ?? .05));
+  const available = Number.isFinite(phaseLimitK)
+    && Number.isFinite(referencePressureAtm)
+    && Math.abs((Number(pressureAtm) || 1) - referencePressureAtm) <= toleranceAtm;
+  return {
+    available,
+    condensed:available && clamp(Number(temperatureK) || 293, 4, 1500) < phaseLimitK,
+    phaseLimitK,
+    phaseLimitKind:profile?.phaseLimitKind,
+    referencePressureAtm
+  };
+}
+
 export function createEnvironment() {
   return { airEnabled:false, backgroundAirMoles:0, composition:{ ...AIR_COMPOSITION } };
 }
@@ -270,13 +289,9 @@ export class GasField {
       const cellTemperatureK = this.thermalTemperatureAt(x, y, temperatureK, thermalZones);
       for (const [id, amount] of cell) {
         const profile = species[id] || {};
-        // The registry has one-atmosphere phase limits, not a full equation of
-        // state. Below that limit at the represented 1 atm, retain quantity in
-        // the cell as a condensed educational inventory until it is reheated.
-        const condensedAtOneAtmosphere = Math.abs((Number(pressureAtm) || 1) - 1) <= .05
-          && Number.isFinite(Number(profile.phaseLimitK))
-          && cellTemperatureK < Number(profile.phaseLimitK);
-        if (condensedAtOneAtmosphere) continue;
+        // The registry limits are each tied to a source-documented pressure;
+        // do not extrapolate them into an unsupported phase diagram.
+        if (phaseGateAtConditions(profile, { temperatureK:cellTemperatureK, pressureAtm }).condensed) continue;
         const diffusion = clamp(Number(profile.diffusion) || .08, 0, .24) * Math.sqrt(cellTemperatureK / 293);
         const spread = Math.min(amount, amount * diffusion * Math.max(0, dt));
         if (spread > 0 && neighbors.length) {

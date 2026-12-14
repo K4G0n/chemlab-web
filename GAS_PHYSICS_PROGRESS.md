@@ -6,7 +6,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Current phase
 
-**Phase 1 — atmosphere/environment foundation and educational one-atmosphere thermal phase gate complete.**
+**Phase 1 — atmosphere/environment foundation and source-pressure-bounded educational phase gate complete.**
 
 ## Completed evidence baseline
 
@@ -177,7 +177,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Exact next step
 
-The curated 100-gas target, normal-mode legacy save migration, cell inspection, persistent thermal-energy transport, local thermal reaction gating, and the bounded one-atmosphere phase gate are complete. Preserve all six; the next separately scoped gas-field capability should define a fuller pressure-aware phase model or migrate another explicitly defined legacy representation, without adding registry padding.
+The curated 100-gas target, normal-mode legacy save migration, cell inspection, persistent thermal-energy transport, local thermal reaction gating, and source-pressure-bounded phase gate are complete. Preserve all six; the next separately scoped gas-field capability should add source-backed multi-pressure phase-boundary data for a defined small species set, rather than extrapolating the current reference-point gate or adding registry padding.
 
 ## Latest verified batch
 
@@ -185,3 +185,10 @@ The curated 100-gas target, normal-mode legacy save migration, cell inspection, 
 - TDD GREEN: curated field profiles now include NIST-backed `phaseLimitKind` and `phaseLimitK`. At approximately 1 atm only, a field cell below its profile's documented limit remains a conserved, non-diffusing educational condensed inventory; reheating above the limit resumes ordinary field transport. This is explicitly not a general equation-of-state or calibrated phase simulation.
 - Tests: focused `node --test tests/gas-field.test.mjs tests/gas-registry.test.mjs` passed (36 tests); full `node --test tests/*.test.mjs` passed (196 tests). `node --input-type=module --check < game.js`, `node --check gas-field.js`, `node --check gas-registry.js`, and `git diff --check` passed.
 - Browser on fresh origin `http://127.0.0.1:4179/?phase-transition=1`: selected visible CO₂ in the Compounds catalog, set the visible global temperature to 200 K, and spawned using cursor movement plus E. The visible Save snapshot recorded Air OFF, zero Matter bodies, one CO₂ field cell, and exactly `1.000 mol`. After raising the visible temperature to 293 K and running about 1.2 seconds, Save recorded 81 CO₂ cells, zero Matter bodies, and `0.999999999675466 mol` total (floating-point equivalent of 1 mol).
+
+## Latest verified batch
+
+- TDD RED: added a source-pressure phase-gate test; it failed because `phaseGateAtConditions` did not exist. Added a CO₂ profile test; it failed because the curated registry did not retain the source-backed triple-point pressure.
+- TDD GREEN: phase gating now applies only at the explicit pressure attached to each profile, with normal-boiling-point records defaulting to 1 atm. CO₂ retains its NIST triple-point pair: `216.58 K` at `5.11 atm`; at 1 atm the field intentionally does not extrapolate that triple-point temperature into a phase boundary. The visible pressure controls now reach 6 atm so the documented CO₂ reference condition is playable.
+- Tests: focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (38 tests); full `node --test tests/*.test.mjs` passed (198 tests). `node --input-type=module --check < game.js`, `node --check gas-field.js`, `node --check gas-registry.js`, and `git diff --check` passed.
+- Browser on fresh local origin `http://127.0.0.1:4180/?pressure-phase=1`: through the visible Compounds catalog, condition fields, E-to-spawn control, and SAVE button, cold CO₂ at `200 K / 5.11 atm` remained one field cell with exactly `1.000 mol`, no Matter bodies, and Air OFF. A fresh scene at `200 K / 1.00 atm` spread to 73 CO₂ cells while preserving `0.9999999996979226 mol` and still created zero Matter bodies. This verifies the reference-pressure gate and the intentional non-extrapolation path in the live game.

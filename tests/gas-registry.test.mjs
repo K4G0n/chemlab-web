@@ -212,7 +212,7 @@ test('curated gas profiles supply the field with source-backed molar mass and bo
   assert.equal(CURATED_ROOM_TEMPERATURE_GASES.find(gas => gas.id === 'Kr').phaseLimitK, 119.78);
   assert.equal(CURATED_ROOM_TEMPERATURE_GASES.find(gas => gas.id === 'Xe').phaseLimitK, 165.02);
   assert.ok(helium.diffusion > xenon.diffusion);
-  assert.deepEqual(gasRegistryProfile('CO2'), { molarMass:44.0095, diffusion:.12, phaseLimitKind:'triple point', phaseLimitK:216.58 });
+  assert.deepEqual(gasRegistryProfile('CO2'), { molarMass:44.0095, diffusion:.12, phaseLimitKind:'triple point', phaseLimitK:216.58, phaseReferencePressureAtm:5.11 });
   assert.equal(gasRegistryProfile('NO2'), null);
 });
 
@@ -330,4 +330,13 @@ test('twentieth curated gas batch adds five distinct source-backed room-temperat
   }
   assert.equal(batch.find(gas => gas.id === 'C2H3ClF2').phaseLimitK, 263.2);
   assert.equal(batch.find(gas => gas.id === 'ClF5').phaseLimitK, 260.3);
+});
+
+test('carbon dioxide preserves its source-backed triple-point pressure with its field phase profile', () => {
+  const carbonDioxide = CURATED_ROOM_TEMPERATURE_GASES.find(gas => gas.id === 'CO2');
+
+  assert.equal(carbonDioxide.phaseLimitKind, 'triple point');
+  assert.equal(carbonDioxide.phaseLimitK, 216.58);
+  assert.equal(carbonDioxide.phaseReferencePressureAtm, 5.11);
+  assert.equal(gasRegistryProfile('CO2').phaseReferencePressureAtm, 5.11);
 });
