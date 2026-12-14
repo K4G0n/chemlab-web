@@ -386,4 +386,16 @@ Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, H₂, NH₃, Cl₂, F�
 
 ## Exact next step
 
-Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, H₂, NH₃, Cl₂, F₂, C₂H₄, C₂H₆, and H₂S source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, H₂, NH₃, Cl₂, F₂, C₂H₄, C₂H₆, H₂S, and C₃H₈ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+
+## Latest verified batch
+
+- TDD RED: added the propane phase-boundary registry assertion and ran it before implementation. It failed because the `C3H8` profile had no `phaseBoundaries` data.
+- TDD GREEN: propane now retains all three NIST Chemistry WebBook liquid–vapor Antoine records, each using `log10(P/bar) = A − B/(T + C)`: `277.6–360.8 K`, `A=4.53678`, `B=1149.36`, `C=24.906`; `230.6–320.7 K`, `A=3.98292`, `B=819.296`, `C=-24.417`; and `166.02–231.41 K`, `A=4.01158`, `B=834.26`, `C=-22.763`. The existing ordered bounded Antoine gate consumes only an applicable declared record and does not extrapolate beyond the source ranges. At `200 K`, the low-temperature record evaluates to `0.201627284442 bar` = `0.198990658221 atm`.
+- Source: NIST Chemistry WebBook propane Antoine table, CAS `74-98-6`, `https://webbook.nist.gov/cgi/cbook.cgi?ID=C74986&Mask=4&Type=ANTOINE&Plot=on`.
+- Tests: targeted RED failed for the expected missing boundary; its GREEN rerun passed. Focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (59 tests), and full `node --test tests/*.test.mjs` passed (220 tests). Module-grammar syntax check for `game.js`, syntax checks for `gas-field.js` and `gas-registry.js`, plus `git diff --check` passed.
+- Browser on fresh local origin `http://127.0.0.1:4200/?propane-phase=1`: using the visible Compounds catalog, editable temperature/pressure controls, cursor placement plus E-to-spawn, and SAVE, propane at `200 K / 0.30 atm` saved as one exactly `1.000 mol` condensed field cell with zero Matter bodies and Air OFF. A fresh `200 K / 0.10 atm` scene saved the correct one-mole field inventory with zero Matter bodies and Air OFF, but the background harness did not advance animation frames sufficiently to demonstrate low-pressure spreading, so that is not claimed.
+
+## Exact next step
+
+Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, H₂, NH₃, Cl₂, F₂, C₂H₄, C₂H₆, H₂S, and C₃H₈ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.

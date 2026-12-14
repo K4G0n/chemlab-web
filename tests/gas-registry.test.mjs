@@ -580,3 +580,25 @@ test('hydrogen sulfide retains its two source-bounded liquid-vapor Antoine segme
     }
   ]);
 });
+
+test('propane retains its three source-bounded liquid-vapor Antoine segments instead of only a one-atmosphere threshold', () => {
+  const propane = gasRegistryProfile('C3H8');
+
+  assert.deepEqual(propane.phaseBoundaries, [
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[277.6,360.8],
+      A:4.53678, B:1149.36, C:24.906,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C74986&Mask=4&Type=ANTOINE&Plot=on'
+    },
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[230.6,320.7],
+      A:3.98292, B:819.296, C:-24.417,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C74986&Mask=4&Type=ANTOINE&Plot=on'
+    },
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[166.02,231.41],
+      A:4.01158, B:834.26, C:-22.763,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C74986&Mask=4&Type=ANTOINE&Plot=on'
+    }
+  ]);
+});
