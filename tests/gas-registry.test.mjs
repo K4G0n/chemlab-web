@@ -691,3 +691,13 @@ test('vinyl chloride retains its source-bounded liquid-vapor Antoine segment ins
     source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C75014&Mask=4&Type=ANTOINE&Plot=on'
   }]);
 });
+
+test('bromomethane retains its source-bounded liquid-vapor Antoine segment instead of only a one-atmosphere threshold', () => {
+  const bromomethane = gasRegistryProfile('CH3Br');
+
+  assert.deepEqual(bromomethane.phaseBoundaries, [{
+    kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[203,276.8],
+    A:4.26874, B:1069.708, C:-25.771,
+    source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C74839&Mask=4&Type=ANTOINE&Plot=on'
+  }]);
+});
