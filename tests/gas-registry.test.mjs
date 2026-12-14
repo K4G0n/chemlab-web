@@ -245,7 +245,17 @@ test('curated gas profiles supply the field with source-backed molar mass and bo
 });
 
 test('field profile prefers curated values while retaining existing catalog gas fallbacks', () => {
-  assert.deepEqual(fieldGasProfile('Ar', { molarMass:999, diffusion:.01 }), { molarMass:39.948, diffusion:.16, phaseLimitKind:'normal boiling point', phaseLimitK:87.28 });
+  assert.deepEqual(fieldGasProfile('Ar', { molarMass:999, diffusion:.01 }), {
+    molarMass:39.948,
+    diffusion:.16,
+    phaseLimitKind:'normal boiling point',
+    phaseLimitK:87.28,
+    phaseBoundaries:[{
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[83.78,150.72],
+      A:3.29555, B:215.24, C:-22.233,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7440371&Mask=4&Type=ANTOINE&Plot=on'
+    }]
+  });
   assert.deepEqual(fieldGasProfile('NO2', { molarMass:46.0055, diffusion:.11 }), { molarMass:46.0055, diffusion:.11 });
 });
 
@@ -404,5 +414,15 @@ test('oxygen retains its source-bounded liquid-vapor Antoine segment instead of 
     kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[54.36,154.33],
     A:3.9523, B:340.024, C:-4.144,
     source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7782447&Mask=4&Type=ANTOINE&Plot=on'
+  }]);
+});
+
+test('argon retains its source-bounded liquid-vapor Antoine segment instead of only a one-atmosphere threshold', () => {
+  const argon = gasRegistryProfile('Ar');
+
+  assert.deepEqual(argon.phaseBoundaries, [{
+    kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[83.78,150.72],
+    A:3.29555, B:215.24, C:-22.233,
+    source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7440371&Mask=4&Type=ANTOINE&Plot=on'
   }]);
 });

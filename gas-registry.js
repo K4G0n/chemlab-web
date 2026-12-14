@@ -6,7 +6,7 @@ const NIST = 'https://webbook.nist.gov/cgi/cbook.cgi?ID=';
 export const CURATED_ROOM_TEMPERATURE_GASES = Object.freeze([
   { id:'He', name:'Helium', formula:'He', state:'gas', molarMass:4.002602, phaseLimitKind:'critical point', phaseLimitK:5.2, diffusion:.24, source:`${NIST}C7440597&Mask=5` },
   { id:'Ne', name:'Neon', formula:'Ne', state:'gas', molarMass:20.1797, phaseLimitKind:'normal boiling point', phaseLimitK:27.1, diffusion:.20, source:`${NIST}C7440019&Mask=5` },
-  { id:'Ar', name:'Argon', formula:'Ar', state:'gas', molarMass:39.948, phaseLimitKind:'normal boiling point', phaseLimitK:87.28, diffusion:.16, source:`${NIST}C7440371&Mask=5` },
+  { id:'Ar', name:'Argon', formula:'Ar', state:'gas', molarMass:39.948, phaseLimitKind:'normal boiling point', phaseLimitK:87.28, phaseBoundaries:[{ kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[83.78,150.72], A:3.29555, B:215.24, C:-22.233, source:`${NIST}C7440371&Mask=4&Type=ANTOINE&Plot=on` }], diffusion:.16, source:`${NIST}C7440371&Mask=5` },
   { id:'Kr', name:'Krypton', formula:'Kr', state:'gas', molarMass:83.798, phaseLimitKind:'normal boiling point', phaseLimitK:119.78, diffusion:.12, source:`${NIST}C7439909&Mask=5` },
   { id:'Xe', name:'Xenon', formula:'Xe', state:'gas', molarMass:131.293, phaseLimitKind:'normal boiling point', phaseLimitK:165.02, diffusion:.09, source:`${NIST}C7440633&Mask=5` },
   { id:'H2', name:'Hydrogen', formula:'H₂', state:'gas', molarMass:2.01588, phaseLimitKind:'normal boiling point', phaseLimitK:20.27, diffusion:.24, source:`${NIST}C1333740&Mask=5` },

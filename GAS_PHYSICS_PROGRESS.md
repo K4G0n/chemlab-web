@@ -6,7 +6,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Current phase
 
-**Phase 2 — source-bounded CO₂, N₂, and O₂ phase curves are active; the prior atmosphere/environment foundation and reference-point phase gate remain complete.**
+**Phase 2 — source-bounded CO₂, N₂, O₂, and Ar phase curves are active; the prior atmosphere/environment foundation and reference-point phase gate remain complete.**
 
 ## Completed evidence baseline
 
@@ -250,4 +250,12 @@ Keep the CO₂ source-bounded solid-vapor and liquid-vapor boundaries intact. Th
 
 ## Exact next step
 
-Keep the CO₂, N₂, and O₂ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating its bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+Keep the CO₂, N₂, O₂, and Ar source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating its bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+
+## Latest verified batch
+
+- TDD RED: added the argon phase-boundary registry test and ran it before implementation. It failed because the `Ar` profile had no `phaseBoundaries` data.
+- TDD GREEN: argon now retains NIST Chemistry WebBook's bounded liquid–vapor Antoine record: `log10(P/bar) = A − B/(T + C)`, `83.78–150.72 K`, `A=3.29555`, `B=215.24`, `C=-22.233`. The existing generic Antoine phase gate consumes the declared data; no equation of state or out-of-range extrapolation was added.
+- Source: NIST Chemistry WebBook argon Antoine record, CAS `7440-37-1`, `https://webbook.nist.gov/cgi/cbook.cgi?ID=C7440371&Mask=4&Type=ANTOINE&Plot=on`.
+- Tests: the new registry test failed first for the expected missing boundary, then passed after the minimum profile-data change. Focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (45 tests). Module-grammar syntax check for `game.js`, syntax checks for `gas-field.js` and `gas-registry.js`, plus `git diff --check`, passed.
+- Browser on fresh interactive local origins: through the visible Elements catalog, editable Temperature/Pressure controls, E-to-spawn handler, and SAVE button, Ar at `90 K / 1.10 atm` stayed as one field cell with exactly `1.000 mol`, zero Matter bodies, and Air OFF. A separate fresh `90 K / 0.50 atm` run spread to `178` Ar field cells while retaining `0.9999999939513734 mol` with zero Matter bodies. This browser-verifies both supported pressure sides of the bounded curve.
