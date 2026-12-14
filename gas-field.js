@@ -30,13 +30,14 @@ function localTemperature(point, globalTemperatureK = 293, thermalZones = []) {
 // Outside its narrow reference band the sandbox preserves transport instead of
 // extrapolating an unsupported pressure/temperature phase diagram.
 function antoineEquilibriumPressureAtm(boundary, temperatureK) {
-  if (boundary?.model !== 'Antoine' || boundary?.pressureUnit !== 'atm') return null;
+  if (boundary?.model !== 'Antoine' || !['atm', 'bar'].includes(boundary?.pressureUnit)) return null;
   const [minimumK, maximumK] = boundary.temperatureRangeK || [];
   const temperature = clamp(Number(temperatureK) || 293, 4, 1500);
   const A = Number(boundary.A), B = Number(boundary.B), C = Number(boundary.C);
   if (!Number.isFinite(minimumK) || !Number.isFinite(maximumK) || temperature < minimumK || temperature > maximumK
     || !Number.isFinite(A) || !Number.isFinite(B) || !Number.isFinite(C) || temperature + C === 0) return null;
-  const pressureAtm = 10 ** (A - B / (temperature + C));
+  const sourcePressure = 10 ** (A - B / (temperature + C));
+  const pressureAtm = boundary.pressureUnit === 'bar' ? sourcePressure / 1.01325 : sourcePressure;
   return Number.isFinite(pressureAtm) && pressureAtm > 0 ? pressureAtm : null;
 }
 
@@ -61,7 +62,7 @@ export function phaseGateAtConditions(profile = {}, { temperatureK=293, pressure
     && Math.abs((Number(pressureAtm) || 1) - referencePressureAtm) <= toleranceAtm;
   return {
     available,
-    condensed:available && clamp(Number(temperatureK) || 293, 4, 1500) < phaseLimitK,
+    condensed:available && clamp(Number(temperatureK) || 293, 4, 1500) <= phaseLimitK,
     phaseLimitK,
     phaseLimitKind:profile?.phaseLimitKind,
     referencePressureAtm,

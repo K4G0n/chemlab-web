@@ -203,3 +203,15 @@ The curated 100-gas target, normal-mode legacy save migration, cell inspection, 
 ## Exact next step
 
 Extend the same CO₂-only, source-bounded phase model with the separate NIST liquid–vapor Antoine segment above the triple point, including a boundary handoff test at `216.58 K / 5.11 atm`. Do not extrapolate either segment or claim a general equation of state.
+
+## Latest verified batch
+
+- TDD RED: added a phase-gate regression for the documented CO₂ triple-point pair. It failed because the reference-point comparison excluded equality (`216.58 K / 5.11 atm` was reported gaseous). After that green step, updated the NIST-derived CO₂ Antoine expectation to the source table's `A=6.81228`; it failed because the registry stored `6.80657`.
+- TDD GREEN: the explicit reference-pressure phase gate now includes the documented boundary. The CO₂ sublimation record now matches NIST's `154.26–195.89 K` Antoine row: `A=6.81228`, `B=1301.679`, `C=-3.494`, with source pressure correctly declared as bar and converted to the sandbox's atm condition. At `195 K`, the source curve is `1.036 bar` = `1.022 atm`; no coefficient was distorted to hide a unit conversion.
+- Source check: the current NIST CO₂ phase page exposes the solid-vapor Antoine row above, but does **not** expose a liquid-vapor Antoine parameter row. No unsupported liquid-vapor segment was invented.
+- Tests: focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (40 tests); full `node --test tests/*.test.mjs` passed (200 tests). Module-grammar syntax check for `game.js`, syntax checks for `gas-field.js` and `gas-registry.js`, and `git diff --check` passed.
+- Browser on fresh local origin `http://127.0.0.1:4183/?co2-unit-fix=1`: selected visible CO₂ through the Compounds catalog, set `195 K / 1.03 atm`, used the normal E-to-spawn control, and SAVE recorded Air OFF, zero Matter bodies, one exactly `1.000 mol` condensed field sample. The browser loaded the current `gas-field.js` and evaluated the same source record at `1.022108 atm` equilibrium. The editable temperature control intentionally snaps to whole kelvin, so the exact `216.58 K` boundary is covered by the executable phase-gate test rather than a falsely precise UI claim.
+
+## Exact next step
+
+Find a primary source that publishes a bounded CO₂ liquid-vapor correlation compatible with the sandbox's stored units and ranges. Add it only with a source-specific handoff test; otherwise retain the verified sublimation segment and documented triple-point reference gate without extrapolation.

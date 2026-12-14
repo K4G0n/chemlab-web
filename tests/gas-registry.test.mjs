@@ -221,9 +221,9 @@ test('curated gas profiles supply the field with source-backed molar mass and bo
     phaseBoundary:{
       kind:'sublimation',
       model:'Antoine',
-      pressureUnit:'atm',
+      pressureUnit:'bar',
       temperatureRangeK:[154.26,195.89],
-      A:6.80657,
+      A:6.81228,
       B:1301.679,
       C:-3.494,
       source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Type=ANTOINE&Units=CAL'

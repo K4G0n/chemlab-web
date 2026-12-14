@@ -256,9 +256,9 @@ test('a source-bounded Antoine sublimation curve gates CO2 across supported pres
     phaseBoundary:{
       kind:'sublimation',
       model:'Antoine',
-      pressureUnit:'atm',
+      pressureUnit:'bar',
       temperatureRangeK:[154.26, 195.89],
-      A:6.80657,
+      A:6.81228,
       B:1301.679,
       C:-3.494
     }
@@ -278,4 +278,10 @@ test('a source-bounded Antoine sublimation curve gates CO2 across supported pres
   assert.equal(outside.available, false);
   assert.equal(outside.condensed, false);
   assert.equal(outside.equilibriumPressureAtm, null);
+});
+
+test('the CO2 reference-point gate treats the documented triple point as a condensed boundary', () => {
+  const profile = { phaseLimitK:216.58, phaseLimitKind:'triple point', phaseReferencePressureAtm:5.11 };
+
+  assert.equal(phaseGateAtConditions(profile, { temperatureK:216.58, pressureAtm:5.11 }).condensed, true);
 });
