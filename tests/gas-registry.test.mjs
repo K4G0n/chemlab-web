@@ -159,7 +159,7 @@ test('tenth curated gas batch adds five distinct unsaturated hydrocarbons as sou
 test('eleventh curated gas batch adds five distinct volatile fluorinated and branched-hydrocarbon gases as source-backed field identities', () => {
   const batch = CURATED_ROOM_TEMPERATURE_GASES.slice(50, 55);
   assert.deepEqual(batch.map(gas => gas.id), ['C2H5F', 'C2H4F2_11', 'CClF3', 'C2H3F3_111', 'neoC5H12']);
-  assert.equal(new Set(CURATED_ROOM_TEMPERATURE_GASES.map(gas => gas.id)).size, 55);
+  assert.equal(new Set(batch.map(gas => gas.id)).size, 5);
   for (const gas of batch) {
     assert.equal(gas.state, 'gas');
     assert.equal(gas.phaseLimitKind, 'normal boiling point');
@@ -170,6 +170,22 @@ test('eleventh curated gas batch adds five distinct volatile fluorinated and bra
   }
   assert.equal(batch.find(gas => gas.id === 'C2H3F3_111').phaseLimitK, 226.45);
   assert.equal(batch.find(gas => gas.id === 'neoC5H12').phaseLimitK, 282.6);
+});
+
+test('twelfth curated gas batch adds five distinct fluorinated and fluoroalkene gases as source-backed field identities', () => {
+  const batch = CURATED_ROOM_TEMPERATURE_GASES.slice(55, 60);
+  assert.deepEqual(batch.map(gas => gas.id), ['C2F6', 'C3F8', 'C2H3F', 'C2F4', 'C3F6']);
+  assert.equal(new Set(CURATED_ROOM_TEMPERATURE_GASES.map(gas => gas.id)).size, 60);
+  for (const gas of batch) {
+    assert.equal(gas.state, 'gas');
+    assert.equal(gas.phaseLimitKind, 'normal boiling point');
+    assert.ok(gas.phaseLimitK < 293, `${gas.id} must be gaseous at 293 K`);
+    assert.ok(gas.molarMass > 0);
+    assert.match(gas.source, /^https:\/\/webbook\.nist\.gov\//);
+    assert.equal(COMPOUNDS.find(compound => compound.id === gas.id)?.state, 'gas');
+  }
+  assert.equal(batch.find(gas => gas.id === 'C2F6').phaseLimitK, 195);
+  assert.equal(batch.find(gas => gas.id === 'C3F6').phaseLimitK, 244);
 });
 
 test('curated gas profiles supply the field with source-backed molar mass and bounded simulation diffusion', () => {
