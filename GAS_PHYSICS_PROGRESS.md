@@ -6,7 +6,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Current phase
 
-**Phase 2 — source-bounded CO₂ sublimation curve started; the prior atmosphere/environment foundation and reference-point phase gate remain complete.**
+**Phase 2 — source-bounded CO₂, N₂, and O₂ phase curves are active; the prior atmosphere/environment foundation and reference-point phase gate remain complete.**
 
 ## Completed evidence baseline
 
@@ -240,6 +240,14 @@ Keep the CO₂ source-bounded solid-vapor and liquid-vapor boundaries intact. Th
 - Tests: the new registry test failed first for the expected missing boundary, then passed after the minimum profile-data change. Focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (43 tests); full `node --test tests/*.test.mjs` passed (204 tests). Module-grammar syntax check for `game.js`, syntax checks for `gas-field.js` and `gas-registry.js`, plus `git diff --check` passed.
 - Browser on interactive local origin `http://127.0.0.1:4190/?n2-phase=1`: selected the visible N₂ catalog item through the Compounds catalog, set visible controls to `77 K / 1.20 atm`, moved the cursor over the live canvas, and used E-to-spawn. SAVE recorded `1.000 mol` N₂ in one field cell, zero Matter bodies, and the entered conditions. The paired `77 K / 0.50 atm` scene also persisted its 1.000 mol spawn, but the harness did not advance `requestAnimationFrame`, so it could not demonstrate its expected multi-cell spreading. No live low-pressure-spreading claim is made for this batch.
 
+## Latest verified batch
+
+- TDD RED: added the oxygen phase-boundary registry test and ran it before implementation. It failed because the `O2` profile had no `phaseBoundaries` data.
+- TDD GREEN: oxygen now retains NIST Chemistry WebBook's bounded liquid–vapor Antoine record: `log10(P/bar) = A − B/(T + C)`, `54.36–154.33 K`, `A=3.9523`, `B=340.024`, `C=-4.144`. The existing generic Antoine phase gate consumes the declared source data with no equation of state or out-of-range extrapolation.
+- Source: NIST Chemistry WebBook oxygen Antoine record, CAS `7782-44-7`, `https://webbook.nist.gov/cgi/cbook.cgi?ID=C7782447&Mask=4&Type=ANTOINE&Plot=on`.
+- Tests: the new registry test failed first for the expected missing boundary, then passed after the minimal profile-data change. Focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (44 tests); full `node --test tests/*.test.mjs` passed (205 tests). Module-grammar syntax check for `game.js`, syntax checks for `gas-field.js` and `gas-registry.js`, plus `git diff --check` passed.
+- Browser on fresh interactive local origins: through the visible Compounds catalog, Temperature/Pressure controls, E-to-spawn handler, and SAVE button, O₂ at `90 K / 1.10 atm` stayed as one field cell with exactly `1.000 mol`, zero Matter bodies, and Air OFF. A separate fresh `90 K / 0.50 atm` run spread to `85` O₂ field cells while retaining `1.000 mol` (floating-point total) with zero Matter bodies. This resolves the prior browser-animation limitation for both sides of the N₂/O₂-style transport condition.
+
 ## Exact next step
 
-Keep the CO₂ and N₂ source-bounded phase records intact. Resolve the browser animation-throttling limitation before another phase-data slice so both sides of the new N₂ contact/transport condition can be observed in a running scene; do not extrapolate a boundary or add a general equation of state.
+Keep the CO₂, N₂, and O₂ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating its bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.

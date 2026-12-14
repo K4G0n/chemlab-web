@@ -396,3 +396,13 @@ test('nitrogen retains its source-bounded liquid-vapor Antoine segment instead o
     source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=4&Type=ANTOINE&Plot=on'
   }]);
 });
+
+test('oxygen retains its source-bounded liquid-vapor Antoine segment instead of only a one-atmosphere threshold', () => {
+  const oxygen = gasRegistryProfile('O2');
+
+  assert.deepEqual(oxygen.phaseBoundaries, [{
+    kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[54.36,154.33],
+    A:3.9523, B:340.024, C:-4.144,
+    source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7782447&Mask=4&Type=ANTOINE&Plot=on'
+  }]);
+});
