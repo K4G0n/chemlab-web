@@ -303,3 +303,15 @@ Keep the CO₂, N₂, O₂, Ar, Ne, Kr, and Xe source-bounded phase records inta
 ## Exact next step
 
 Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, and SO₂ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+
+## Latest verified batch
+
+- TDD RED: added the methane phase-boundary registry assertion and ran it before implementation. It failed because the `CH4` profile had no `phaseBoundaries` data.
+- TDD GREEN: methane now retains NIST Chemistry WebBook's bounded liquid–vapor Antoine record: `log10(P/bar) = A − B/(T + C)`, valid only from `90.99–189.99 K`, with `A=3.9895`, `B=443.028`, and `C=-0.49`. The existing generic Antoine gate consumes this source record without an equation of state or out-of-range extrapolation. At `110 K`, the record evaluates to `0.878924657 bar` = `0.867431194 atm`.
+- Source: NIST Chemistry WebBook methane Antoine record, CAS `74-82-8`, `https://webbook.nist.gov/cgi/cbook.cgi?ID=C74828&Mask=4&Type=ANTOINE&Plot=on`.
+- Tests: the targeted RED failed for the expected missing boundary; targeted registry plus gas-field suites passed (51 tests), and the full `node --test tests/*.test.mjs` suite passed (212 tests). Module-grammar syntax check for `game.js`, syntax checks for `gas-field.js` and `gas-registry.js`, plus `git diff --check`, passed.
+- Browser on fresh interactive local origins using the visible Compounds catalog, editable Temperature/Pressure controls, E-to-spawn handler, and SAVE button: at `110 K / 0.90 atm`, methane saved as one exactly `1.000 mol` field cell with zero Matter bodies and Air OFF, on the high-pressure condensed side. At `110 K / 0.70 atm`, methane spread into `81` field cells while retaining `0.9999999996962966 mol`, with zero Matter bodies and Air OFF. This browser-verifies both supported pressure sides of the bounded curve.
+
+## Exact next step
+
+Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, and CH₄ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
