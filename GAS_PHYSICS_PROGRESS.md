@@ -358,4 +358,16 @@ Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, H₂, and NH₃ source
 
 ## Exact next step
 
-Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, H₂, NH₃, Cl₂, and F₂ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, H₂, NH₃, Cl₂, F₂, and C₂H₄ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+
+## Latest verified batch
+
+- TDD RED: added the ethene phase-boundary registry assertion and ran it before implementation. It failed because the `C2H4` profile had no `phaseBoundaries` data.
+- TDD GREEN: ethene now retains NIST Chemistry WebBook's bounded liquid–vapor Antoine record: `log10(P/bar) = A − B/(T + C)`, valid only from `149.37–188.57 K`, with `A=3.87261`, `B=584.146`, and `C=-18.307`. The existing generic bounded Antoine gate consumes the declared source record without a general equation of state or out-of-range extrapolation. At `170 K`, the curve evaluates to `1.051396483 bar` = `1.037647652 atm`.
+- Source: NIST Chemistry WebBook ethene Antoine table, CAS `74-85-1`, `https://webbook.nist.gov/cgi/cbook.cgi?ID=C74851&Mask=4&Type=ANTOINE&Plot=on`.
+- Tests: the targeted RED failed for the expected missing boundary; its GREEN rerun passed. Focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (56 tests), and full `node --test tests/*.test.mjs` passed (217 tests). Module-grammar syntax checks and `git diff --check` also passed.
+- Browser on fresh local origins using the visible Compounds catalog, editable Temperature/Pressure controls, cursor placement plus E-to-spawn, and SAVE: at `170 K / 1.20 atm`, ethene saved as one exactly `1.000 mol` condensed field cell with zero Matter bodies and Air OFF. At `170 K / 0.50 atm`, the live scene saved the expected one-mole field inventory with zero Matter bodies and Air OFF, but this background browser harness did not advance `requestAnimationFrame` after a visible pause/resume cycle, so no multi-cell-spreading claim is made. The executable bounded phase-gate tests cover the low-pressure decision.
+
+## Exact next step
+
+Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, H₂, NH₃, Cl₂, F₂, and C₂H₄ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
