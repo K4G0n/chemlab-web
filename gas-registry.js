@@ -38,7 +38,12 @@ export const CURATED_ROOM_TEMPERATURE_GASES = Object.freeze([
   { id:'C3H6', name:'Propene', formula:'C₃H₆', state:'gas', molarMass:42.0797, phaseLimitKind:'normal boiling point', phaseLimitK:225.6, diffusion:.15, source:`${NIST}C115071&Mask=4` },
   { id:'C4H10', name:'Butane', formula:'C₄H₁₀', state:'gas', molarMass:58.1222, phaseLimitKind:'normal boiling point', phaseLimitK:273, diffusion:.12, source:`${NIST}C106978&Mask=4` },
   { id:'iC4H10', name:'Isobutane', formula:'i-C₄H₁₀', state:'gas', molarMass:58.1222, phaseLimitKind:'normal boiling point', phaseLimitK:262, diffusion:.12, source:`${NIST}C75285&Mask=4` },
-  { id:'C4H8_1', name:'1-Butene', formula:'1-C₄H₈', state:'gas', molarMass:56.1063, phaseLimitKind:'normal boiling point', phaseLimitK:266.8, diffusion:.13, source:`${NIST}C106989&Mask=4` }
+  { id:'C4H8_1', name:'1-Butene', formula:'1-C₄H₈', state:'gas', molarMass:56.1063, phaseLimitKind:'normal boiling point', phaseLimitK:266.8, diffusion:.13, source:`${NIST}C106989&Mask=4` },
+  { id:'CH3F', name:'Methyl fluoride', formula:'CH₃F', state:'gas', molarMass:34.0329, phaseLimitKind:'normal boiling point', phaseLimitK:194.6, diffusion:.15, source:`${NIST}C593533&Mask=4` },
+  { id:'CH3OCH3', name:'Dimethyl ether', formula:'CH₃OCH₃', state:'gas', molarMass:46.0684, phaseLimitKind:'normal boiling point', phaseLimitK:248.2, diffusion:.13, source:`${NIST}C115106&Mask=4` },
+  { id:'CH2CHCl', name:'Vinyl chloride', formula:'C₂H₃Cl', state:'gas', molarMass:62.498, phaseLimitKind:'normal boiling point', phaseLimitK:259.4, diffusion:.11, source:`${NIST}C75014&Mask=4` },
+  { id:'CH3Br', name:'Bromomethane', formula:'CH₃Br', state:'gas', molarMass:94.938, phaseLimitKind:'normal boiling point', phaseLimitK:276.9, diffusion:.09, source:`${NIST}C74839&Mask=4` },
+  { id:'C2H5Cl', name:'Chloroethane', formula:'C₂H₅Cl', state:'gas', molarMass:64.514, phaseLimitKind:'normal boiling point', phaseLimitK:285.5, diffusion:.10, source:`${NIST}C75003&Mask=4` }
 ]);
 
 const GAS_BY_ID = new Map(CURATED_ROOM_TEMPERATURE_GASES.map(gas => [gas.id, gas]));
