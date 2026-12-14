@@ -26,9 +26,9 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Validated gas count
 
-- Researched: 45 / 100 for the new registry.
-- Implemented in the new system: 45 / 100.
-- Fully browser-tested in the new system: 45 / 100.
+- Researched: 50 / 100 for the new registry.
+- Implemented in the new system: 50 / 100.
+- Fully browser-tested in the new system: 50 / 100.
 
 ## Known legacy limitations
 
@@ -50,6 +50,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - NIST Chemistry WebBook phase data, seventh light-hydrocarbon batch: propane (CAS 74-98-6; normal boiling point 231.1 K), propene (115-07-1; 225.6 K), butane (106-97-8; 273.0 K), isobutane (75-28-5; 262.0 K), and 1-butene (106-98-9; 266.8 K). Each normal-boiling-point record is below the sandbox's 293 K default. The catalog exposes all five only as conserved educational gas-field samples and contains no preparation or handling guidance.
 - NIST Chemistry WebBook phase data, eighth volatile-molecule batch: methyl fluoride (CAS 593-53-3; normal boiling point 194.6 K), dimethyl ether (115-10-6; 248.2 K), vinyl chloride (75-01-4; 259.4 K), bromomethane (74-83-9; 276.9 K), and chloroethane (75-00-3; 285.5 K). Each normal-boiling-point record is below the sandbox's 293 K default. The catalog exposes all five only as conserved educational gas-field samples and contains no preparation or handling guidance.
 - NIST Chemistry WebBook phase data, ninth fluorinated-gas batch: fluoroform (CAS 75-46-7; normal boiling point 188.7 K), difluoromethane (75-10-5; 221.6 K), dichlorodifluoromethane (75-71-8; 243.4 K), pentafluoroethane (354-33-6; 227 K), and norflurane (811-97-2; 246.6 K). Each normal-boiling-point record is below the sandbox's 293 K default. All five are explicit educational gas-field catalog identities with no preparation or handling guidance.
+- NIST Chemistry WebBook phase data, tenth unsaturated-hydrocarbon batch: 1,3-butadiene (CAS 106-99-0; normal boiling point 268.6 K), isobutene (115-11-7; 266.7 K), trans-2-butene (624-64-6; 274.2 K), cis-2-butene (590-18-1; 276.84 K), and propyne (74-99-7; 250.0 K). Each normal-boiling-point record is below the sandbox's 293 K default. The catalog exposes all five only as conserved educational gas-field samples and contains no preparation or handling guidance.
 
 ## Latest verified batch
 
@@ -93,7 +94,11 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - TDD GREEN: added NIST-backed fluoroform, difluoromethane, dichlorodifluoromethane, pentafluoroethane, and norflurane profiles, plus five explicit single educational gas catalog records. Their diffusion values remain bounded simulation-only coefficients.
 - Tests: focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (18 tests); full `node --test tests/*.test.mjs` passed (174 tests). `node --check gas-registry.js`, `node --check chemistry.js`, `node --input-type=module --check < game.js`, `git diff --check`, and direct NIST phase-table availability checks for all five records passed.
 - Browser on a fresh local origin: all ninth-batch species were visible in the Compounds catalog, selected through the live UI, and spawned using cursor placement plus E in Normal Mode. Save recorded Air OFF, `0` Matter bodies, and conserved field amounts of CHF₃ `0.9999999999868657`, CH₂F₂ `0.9999999999999999`, CCl₂F₂ `0.9999999999999999`, C₂HF₅ `1`, and C₂H₂F₄ `1` mol (`4.999999999986866` mol total across 58 diffusing field cells; floating-point equivalents of five 1 mol spawns).
+- TDD RED: added the tenth-batch registry/catalog test and ran it before implementation; it failed with registry positions 45–49 empty. The first green focused run exposed the ninth batch's stale global-count assertion, so it was narrowed to its five owned entries before rerunning.
+- TDD GREEN: added NIST-backed 1,3-butadiene, isobutene, trans-2-butene, cis-2-butene, and propyne profiles plus five explicit single educational gas catalog records. Their diffusion values remain bounded simulation-only coefficients.
+- Tests: focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (19 tests); full `node --test tests/*.test.mjs` passed (175 tests). `node --check gas-registry.js`, `node --check chemistry.js`, `node --input-type=module --check < game.js`, `git diff --check`, and direct NIST boiling-point-table availability checks for all five records passed.
+- Browser on a fresh local origin: all tenth-batch species were visible in the Compounds catalog, selected through the live UI, and spawned using cursor placement plus E in Normal Mode. The HUD reached `5.000 mol GAS`; Save recorded Air OFF, `0` Matter bodies, and exactly `1.000 mol` each of C₄H₆, i-C₄H₈, trans-C₄H₈, cis-C₄H₈, and C₃H₄ (`5.000 mol` total) in one conserved field cell.
 
 ## Exact next step
 
-Curate a tenth source-backed batch of five unique room-temperature gas species, adding an explicit catalog record only where no valid non-duplicated identity exists, then repeat the registry, field-profile, and browser-spawn checks before increasing the count.
+Curate an eleventh source-backed batch of five unique room-temperature gas species, adding an explicit catalog record only where no valid non-duplicated identity exists, then repeat the registry, field-profile, and browser-spawn checks before increasing the count.
