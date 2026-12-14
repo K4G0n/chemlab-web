@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { labelLayout, normalSpawnCount, normalizedControlValue, thermalSourcesForTools, thermalZonesForTools } from '../ui-behaviors.js';
+import { labelLayout, normalSpawnCount, normalizedControlValue, synchronizedSampleTemperature, thermalSourcesForTools, thermalZonesForTools } from '../ui-behaviors.js';
 
 test('normal-mode gas spawning reserves one conserved cloud deposit while quantum mode remains microscopic', () => {
   assert.equal(normalSpawnCount('normal', 'compound', { representation:'liquid', dropletCount:5 }), 1);
@@ -40,6 +40,12 @@ test('powered heater and cooling tools emit signed persistent thermal-field ener
     { x:10, y:20, radius:95, energyPerSecond:70 },
     { x:40, y:50, radius:95, energyPerSecond:-55 }
   ]);
+});
+
+test('field-reaction product temperatures stay local while ordinary condition changes remain global', () => {
+  assert.equal(synchronizedSampleTemperature(285, 792, true), 792);
+  assert.equal(synchronizedSampleTemperature(285, 792, false), 285);
+  assert.equal(synchronizedSampleTemperature(285, Number.NaN, true), 285);
 });
 
 test('typed condition values clamp to each control range and snap to its step', () => {

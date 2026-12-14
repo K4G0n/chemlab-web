@@ -326,3 +326,14 @@ export function inspectGasAtPoint(field, x, y, conditions) {
   if (!(field instanceof GasField)) throw new TypeError('Gas inspection requires a GasField.');
   return field.inspectAtPoint(x, y, conditions);
 }
+
+// Field reactions inherit their thermal condition from the same persistent cell
+// energy used by diffusion, while pressure remains a global scene condition.
+export function fieldConditionsAt(field, x, y, { temperatureK=293, pressureAtm=1 } = {}) {
+  if (!(field instanceof GasField)) throw new TypeError('Field reaction conditions require a GasField.');
+  const cell = field.cellForPoint(x, y);
+  return {
+    temperatureK:field.thermalTemperatureAt(cell.x, cell.y, temperatureK),
+    pressureAtm:Number.isFinite(Number(pressureAtm)) ? Number(pressureAtm) : 1
+  };
+}

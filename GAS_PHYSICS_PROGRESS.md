@@ -6,7 +6,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Current phase
 
-**Phase 1 — atmosphere/environment foundation: persistent local thermal-energy slice complete.**
+**Phase 1 — atmosphere/environment foundation: persistent local thermal-energy and field-reaction slice complete.**
 
 ## Completed evidence baseline
 
@@ -25,6 +25,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - [x] Adapt normal-mode field gas reactions to consume overlapping cloud quantities exactly once. The first runtime slice handles data-backed binary gas + material-ledger rules, preserves non-reacting ledger components, creates tracked products, and writes ordinary notebook events. Trace overlaps below 0.010 mol stay inert to prevent a diffused tail from producing unbounded microscopic products.
 - [x] Initial local thermal-zone diffusion slice for powered Heater/Cooling plates; superseded by the persistent thermal-energy field below.
 - [x] Replace transient gas thermal zones with a serializable, conserved-in-transport thermal-energy field. Powered Heater/Cooling tools add signed external simulated energy while on; after a source stops, stored energy persists and conducts between cells without creating or consuming gas.
+- [x] Connect persistent local thermal-field energy to condition-gated field gas reactions. The local cell temperature now gates the matched gas + material-ledger rule, is recorded in the notebook, and is retained by reaction products; pressure remains global.
 
 ## Validated gas count
 
@@ -36,7 +37,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 - Legacy normal-mode saves that used the prior four-circle gas representation now migrate each historical four-body spawn into one conserved 1.000 mol field sample when loaded. Quantum-mode and malformed legacy gas-body records are preserved rather than guessed.
 - Field gas has cell-level direct inspection but no physical dragging, freezing, deletion, or dedicated local-temperature control.
-- Thermal energy is an explicitly educational field value (1 sim unit shifts one cell by 1 K), not calibrated physical heat capacity. Sources are external tool inputs; transport conserves the signed field total after source application. It affects diffusion only and does not yet drive local gas reactions or phase transitions.
+- Thermal energy is an explicitly educational field value (1 sim unit shifts one cell by 1 K), not calibrated physical heat capacity. Sources are external tool inputs; transport conserves the signed field total after source application. It affects diffusion and condition-gated field gas reactions, but reactions and phase transitions do not consume or exchange thermal energy.
 - Only binary gas + material-ledger rules have been migrated in this first reaction slice; unary gas-field reactions and simultaneous multi-gas cloud reactions remain out of scope.
 - Compound gas molar masses have not yet been curated for Air buoyancy; element gases use parsed atomic masses.
 - The existing Matter gas contact paths still serve quantum-mode particles and legacy scenes.
@@ -169,7 +170,11 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - TDD GREEN: `GasField` now stores signed, serializable per-cell simulated thermal energy, conducts it conservatively across neighboring cells, reports local field energy in inspection, and restores it with a saved scene. Powered Heater/Cooling plates inject +70/−55 sim units per second across their 95-unit radius only while enabled. The source is external; after application, conduction preserves the signed total. The UI now labels `FIELD ENERGY` and explains the intentionally non-calibrated diffusion-only model.
 - Tests: focused `node --test tests/gas-field.test.mjs tests/ui-behaviors.test.mjs` passed (17 tests); full `node --test tests/*.test.mjs` passed (192 tests). Module-grammar syntax checks for `game.js`, `gas-field.js`, and `ui-behaviors.js`, plus `git diff --check`, passed.
 - Browser on a fresh local origin: paused the visible simulation, placed a powered Heater plate at `(520, 190)`, deposited 1.000 mol CO₂ within its radius, then ran for about 1.2 seconds. The inspected cell showed `FIELD TEMP. 296 K`, `GLOBAL TEMP. 293 K`, and `FIELD ENERGY 3.12 sim` while total gas remained 1.000 mol. The visible SAVE snapshot contained Air OFF, 185 thermal cells, `85.16666666570569` sim thermal energy, one Matter tool body, and `0.9999999997467546` mol field gas; visible LOAD restored the scene and an inspected cell retained `294 K` / `0.95 sim` above the 293 K global value.
+- TDD RED: added a field-condition helper test; it failed because `fieldConditionsAt` was not exported. Added a separate local-thermal reaction test; it failed because a 293 K global condition prevented `Fe₂O₃ + 3CO → 2Fe + 3CO₂` despite the field cell holding enough stored energy.
+- TDD GREEN: field reactions now derive their temperature from the same persistent local thermal cell used for diffusion, while preserving global pressure. The match returns the actual local condition; the notebook records it and products retain it unless a later explicit global condition update is applied.
+- Tests: focused `node --test tests/field-reactions.test.mjs tests/gas-field.test.mjs tests/ui-behaviors.test.mjs` passed (23 tests); full `node --test tests/*.test.mjs` passed (195 tests). Module-grammar syntax checks for `game.js`, `gas-field.js`, `field-reactions.js`, and `ui-behaviors.js`, plus `git diff --check`, passed.
+- Browser on a fresh local origin: spawned visible Fe₂O₃ from the Compounds catalog, saved it, then visibly loaded a paused scene containing a frozen 1.000 mol Fe₂O₃ sample overlapped by exactly 3.000 mol CO and a stored +500 sim-energy field cell. On resume, SAVE recorded `0` gas moles, products Fe `2.000 mol` and CO₂ `3.000 mol` at `792 K`, and a notebook entry for `water-gas-reduction` with `792 K local field · 1.00 atm`. This verifies runtime local-temperature gating and one-time cloud consumption.
 
 ## Exact next step
 
-The curated 100-gas target, normal-mode legacy save migration, cell inspection, and persistent thermal-energy/diffusion slice are complete. Preserve all four; the next separately scoped gas-field capability should define and implement local thermal reaction/phase semantics, or perform one remaining explicitly defined legacy representation migration, not additional registry padding.
+The curated 100-gas target, normal-mode legacy save migration, cell inspection, persistent thermal-energy transport, and local thermal reaction gating are complete. Preserve all five; the next separately scoped gas-field capability should define thermal phase-transition semantics or migrate another explicitly defined legacy representation, without adding registry padding.

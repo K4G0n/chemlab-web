@@ -27,6 +27,11 @@ export function thermalSourcesForTools(tools, radius = 95) {
   });
 }
 
+export function synchronizedSampleTemperature(globalTemperatureK, sampleTemperatureK, preserveLocal = false) {
+  const global = Number.isFinite(Number(globalTemperatureK)) ? Number(globalTemperatureK) : 293;
+  return preserveLocal && Number.isFinite(Number(sampleTemperatureK)) ? Number(sampleTemperatureK) : global;
+}
+
 export function normalizedControlValue(rawValue, { min, max, step = 1, fallback = min }) {
   const parsed = Number(rawValue);
   if (!Number.isFinite(parsed)) return fallback;

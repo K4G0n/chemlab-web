@@ -41,6 +41,24 @@ test('field reaction consumes only overlapping cloud moles once and leaves remot
   assert.equal(executeFieldGasReaction({ field, centerX:20, centerY:20, radius:20, ledger, conditions:{ temperatureK:293, pressureAtm:1 } }), null);
 });
 
+test('local persistent thermal energy gates a field reaction without changing its conserved extent', async () => {
+  const { GasField } = await import('../gas-field.js');
+  const field = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });
+  field.deposit('CO', 55, 55, 3);
+  field.depositThermal(55, 55, 407);
+
+  const result = executeFieldGasReaction({
+    field, centerX:55, centerY:55, radius:10, ledger:{ components:{ Fe2O3:1 } },
+    conditions:{ temperatureK:293, pressureAtm:1 }
+  });
+
+  assert.equal(result.rule.id, 'water-gas-reduction');
+  assert.equal(result.plan.extent, 1);
+  assert.equal(result.consumedGas, 3);
+  assert.equal(field.totalMoles('CO'), 0);
+  assert.deepEqual(result.plan.products, { Fe:2, CO2:3 });
+});
+
 test('trace cloud overlap stays inert rather than producing repeated microscopic products', async () => {
   const { GasField } = await import('../gas-field.js');
   const field = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });

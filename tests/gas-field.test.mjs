@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AIR_COMPOSITION, GasField, createEnvironment, inspectGasAtPoint, migrateLegacyGasClouds, restoreEnvironment, serializeEnvironment, setAirEnabled } from '../gas-field.js';
+import { AIR_COMPOSITION, GasField, createEnvironment, fieldConditionsAt, inspectGasAtPoint, migrateLegacyGasClouds, restoreEnvironment, serializeEnvironment, setAirEnabled } from '../gas-field.js';
 
 test('environment starts as vacuum and air toggling is idempotent without touching spawned gas', () => {
   const environment = createEnvironment();
@@ -172,6 +172,20 @@ test('stored thermal energy persists, conducts between field cells, and changes 
   assert.equal(Number(restored.totalThermalEnergy().toFixed(12)), 140);
   assert.equal(restored.totalMoles('CO2'), 1);
   assert.ok(after.temperatureK > 293);
+});
+
+test('field reaction conditions use a local persistent thermal value while preserving global pressure', () => {
+  const field = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });
+  field.depositThermal(55, 55, 407);
+
+  assert.deepEqual(fieldConditionsAt(field, 55, 55, { temperatureK:293, pressureAtm:1.25 }), {
+    temperatureK:700,
+    pressureAtm:1.25
+  });
+  assert.deepEqual(fieldConditionsAt(field, 5, 5, { temperatureK:293, pressureAtm:1.25 }), {
+    temperatureK:293,
+    pressureAtm:1.25
+  });
 });
 
 test('thermal tool sources add signed energy to the persistent field without creating gas', () => {
