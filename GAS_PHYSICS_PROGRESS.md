@@ -339,3 +339,15 @@ Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, H₂, and NH₃ source
 ## Exact next step
 
 Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, H₂, and NH₃ source-bounded phase records intact. The next separately scoped phase slice may add one additional source-backed species only after locating bounded primary-source coefficients and browser-verifying both supported pressure sides; do not extrapolate a boundary or add a general equation of state.
+
+## Latest verified batch
+
+- TDD RED: added the chlorine phase-boundary registry assertion and ran it before implementation. It failed because the `Cl2` profile had no `phaseBoundaries` data.
+- TDD GREEN: chlorine now retains NIST Chemistry WebBook's two bounded liquid–vapor Antoine records: `155.0–239.4 K`, `A=3.0213`, `B=530.591`, `C=-64.639`; and `239.4–400.3 K`, `A=4.28814`, `B=969.992`, `C=-12.791`. Both use `log10(P/bar) = A − B/(T + C)` through the existing bounded phase gate, with no equation of state or out-of-range extrapolation. At `250 K`, the second segment evaluates to `1.581076 bar` = `1.560401 atm`.
+- Source: NIST Chemistry WebBook chlorine Antoine table, CAS `7782-50-5`, `https://webbook.nist.gov/cgi/cbook.cgi?ID=C7782505&Mask=4&Type=ANTOINE&Plot=on`.
+- Tests: targeted RED failed for the expected missing boundary; focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (54 tests). Full `node --test tests/*.test.mjs` passed (215 tests); `node --input-type=module --check < game.js`, `node --check gas-field.js`, `node --check gas-registry.js`, and `git diff --check` passed.
+- Browser on fresh local origin `http://127.0.0.1:4190/?chlorine-phase=1`: using the visible Compounds catalog, editable Temperature/Pressure controls, E-to-spawn handler, and SAVE button, Cl₂ at `250 K / 1.80 atm` saved as one exactly `1.000 mol` condensed field cell with zero Matter bodies and Air OFF. A separate `250 K / 1.00 atm` live scene deposited the expected one mole with zero Matter bodies, but this background browser harness did not advance its animation frame after pause/resume, so no multi-cell-spreading claim is made; the executable phase-gate suites cover both pressure decisions.
+
+## Exact next step
+
+Keep the CO₂, N₂, O₂, Ar, Ne, Kr, Xe, SO₂, CH₄, H₂, NH₃, and Cl₂ source-bounded phase records intact. First retry the Cl₂ low-pressure live transport check in an interactive frame-advancing browser; after that, add one additional source-backed species only with bounded primary-source coefficients and browser verification. Do not extrapolate a boundary or add a general equation of state.

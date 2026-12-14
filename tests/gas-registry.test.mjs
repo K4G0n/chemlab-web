@@ -512,3 +512,17 @@ test('ammonia retains both source-bounded liquid-vapor Antoine segments instead 
     source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7664417&Mask=4&Type=ANTOINE&Plot=on'
   }]);
 });
+
+test('chlorine retains both source-bounded liquid-vapor Antoine segments instead of only a one-atmosphere threshold', () => {
+  const chlorine = gasRegistryProfile('Cl2');
+
+  assert.deepEqual(chlorine.phaseBoundaries, [{
+    kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[155,239.4],
+    A:3.0213, B:530.591, C:-64.639,
+    source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7782505&Mask=4&Type=ANTOINE&Plot=on'
+  },{
+    kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[239.4,400.3],
+    A:4.28814, B:969.992, C:-12.791,
+    source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7782505&Mask=4&Type=ANTOINE&Plot=on'
+  }]);
+});
