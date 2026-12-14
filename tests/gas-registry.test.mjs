@@ -386,3 +386,13 @@ test('carbon dioxide stores the Span-Wagner liquid-vapor boundary separately fro
     }
   ]);
 });
+
+test('nitrogen retains its source-bounded liquid-vapor Antoine segment instead of only a one-atmosphere threshold', () => {
+  const nitrogen = gasRegistryProfile('N2');
+
+  assert.deepEqual(nitrogen.phaseBoundaries, [{
+    kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[63.14,126],
+    A:3.7362, B:264.651, C:-6.788,
+    source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C7727379&Mask=4&Type=ANTOINE&Plot=on'
+  }]);
+});
