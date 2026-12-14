@@ -661,3 +661,13 @@ test('1-butene retains its source-bounded liquid-vapor Antoine segment instead o
     source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C106989&Mask=4&Type=ANTOINE&Plot=on'
   }]);
 });
+
+test('methyl fluoride retains its source-bounded liquid-vapor Antoine segment instead of only a one-atmosphere threshold', () => {
+  const methylFluoride = gasRegistryProfile('CH3F');
+
+  assert.deepEqual(methylFluoride.phaseBoundaries, [{
+    kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[164.26,216.77],
+    A:3.0514, B:395.889, C:-64.151,
+    source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C593533&Mask=4&Type=ANTOINE&Plot=on'
+  }]);
+});
