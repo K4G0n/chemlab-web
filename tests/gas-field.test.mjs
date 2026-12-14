@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AIR_COMPOSITION, GasField, createEnvironment, migrateLegacyGasClouds, restoreEnvironment, serializeEnvironment, setAirEnabled } from '../gas-field.js';
+import { AIR_COMPOSITION, GasField, createEnvironment, inspectGasAtPoint, migrateLegacyGasClouds, restoreEnvironment, serializeEnvironment, setAirEnabled } from '../gas-field.js';
 
 test('environment starts as vacuum and air toggling is idempotent without touching spawned gas', () => {
   const environment = createEnvironment();
@@ -109,6 +109,24 @@ test('localized field consumption withdraws a nearby gas quantity exactly once w
   assert.equal(field.consumeWithinRadius('CO2', 20, 20, 20, 1), 0);
   assert.equal(Number(field.totalMoles('CO2').toFixed(12)), .6);
   assert.equal(field.activeCells('CO2').length, 1);
+});
+
+test('field inspection reports a stable cell, world position, and all conserved gas species without changing the field', () => {
+  const field = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });
+  field.deposit('CO2', 15, 15, .75);
+  field.deposit('N2', 15, 15, .25);
+
+  const inspection = inspectGasAtPoint(field, 19, 11);
+
+  assert.deepEqual(inspection, {
+    cell:{ x:1, y:1 },
+    position:{ x:15, y:15 },
+    species:{ CO2:.75, N2:.25 },
+    totalMoles:1
+  });
+  assert.equal(field.totalMoles('CO2'), .75);
+  assert.equal(field.totalMoles('N2'), .25);
+  assert.equal(inspectGasAtPoint(field, 99, 99), null);
 });
 
 test('legacy normal-mode four-circle gas spawns migrate into one conserved mole without retaining Matter bodies', () => {

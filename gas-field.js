@@ -128,6 +128,14 @@ export class GasField {
     return total > 0 ? { x:x / total, y:y / total } : null;
   }
 
+  inspectAtPoint(x, y) {
+    const cell = this.cellForPoint(x, y);
+    const species = this.getCell(cell.x, cell.y);
+    if (!species?.size) return null;
+    const amounts = Object.fromEntries([...species].sort(([left], [right]) => left.localeCompare(right)));
+    return { cell, position:this.pointForCell(cell.x, cell.y), species:amounts, totalMoles:Object.values(amounts).reduce((total, amount) => total + amount, 0) };
+  }
+
   consumeWithinRadius(speciesId, centerX, centerY, radius, maximumAmount) {
     let remaining = Math.max(0, Number(maximumAmount) || 0);
     const radiusSquared = Math.max(0, Number(radius) || 0) ** 2;
@@ -215,4 +223,9 @@ export class GasField {
     for (const entry of snapshot.cells || []) for (const [id, amount] of Object.entries(entry.species || {})) field.add(entry.x, entry.y, id, amount);
     return field;
   }
+}
+
+export function inspectGasAtPoint(field, x, y) {
+  if (!(field instanceof GasField)) throw new TypeError('Gas inspection requires a GasField.');
+  return field.inspectAtPoint(x, y);
 }

@@ -33,7 +33,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 ## Known legacy limitations
 
 - Legacy normal-mode saves that used the prior four-circle gas representation now migrate each historical four-body spawn into one conserved 1.000 mol field sample when loaded. Quantum-mode and malformed legacy gas-body records are preserved rather than guessed.
-- Field gas has no direct selection/inspection or dedicated local-temperature control.
+- Field gas has cell-level direct inspection but no physical dragging, freezing, deletion, or dedicated local-temperature control.
 - Only binary gas + material-ledger rules have been migrated in this first reaction slice; unary gas-field reactions and simultaneous multi-gas cloud reactions remain out of scope.
 - Compound gas molar masses have not yet been curated for Air buoyancy; element gases use parsed atomic masses.
 - The existing Matter gas contact paths still serve quantum-mode particles and legacy scenes.
@@ -152,7 +152,10 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - TDD GREEN: normal-mode saves without a `gasField` now remove only well-formed legacy `gas-cloud` records, depositing each historical circle as 0.250 mol so the old four-circle spawn becomes exactly 1.000 mol. The migration does not guess at malformed records or quantum-mode saves, and the load toast reports the converted amount.
 - Tests: focused `node --test tests/gas-field.test.mjs` passed (8 tests); full `node --test tests/*.test.mjs` passed (186 tests). Module-grammar syntax checks for `game.js` and `gas-field.js`, plus `git diff --check`, passed.
 - Browser on a fresh cache-busted local origin: loaded a crafted legacy normal-mode save through the visible **LOAD** control, then used **SAVE** to inspect its serializable state. The load toast said `Legacy gas scene migrated: 1.000 mol field gas.`; the saved scene contained `0` Matter bodies, Air OFF, four diffusing CO₂ field cells, and exactly `1.000 mol` total.
+- TDD RED: added a gas-field inspection test; it failed first because `inspectGasAtPoint` was not exported from `gas-field.js`.
+- TDD GREEN: normal-mode field cells now have a read-only inspection model that returns the stable cell coordinate, world position, all cell species, and the exact conserved total without mutating the field. Clicking a visible field cell renders that data in the Inspector and outlines the selected cell. Catalog selection remains independent, so repeated E-spawns still work.
+- Tests: focused `node --test tests/gas-field.test.mjs` passed (9 tests); full `node --test tests/*.test.mjs`, module-grammar syntax checks, and `git diff --check` passed. Browser verification used a fresh local origin: selected visible CO₂, spawned 1.000 mol with E, clicked the visible field cell, and observed an Inspector reading `0.540 mol` for the diffused selected cell while the CO₂ catalog item stayed selected. The visible **SAVE** snapshot retained one CO₂ field total of `0.9999999959238557` mol (floating-point equivalent of one mole), Air OFF, and no Matter gas body.
 
 ## Exact next step
 
-The curated 100-gas target and normal-mode legacy save migration are complete. Preserve both; the next separately scoped gas-field capability should be field-gas inspection/direct selection or a safe migration for one remaining explicitly defined legacy representation, not additional registry padding.
+The curated 100-gas target, normal-mode legacy save migration, and read-only field-cell inspection are complete. Preserve all three; the next separately scoped gas-field capability should be a safe local-temperature inspection/control design or one remaining explicitly defined legacy representation migration, not additional registry padding.
