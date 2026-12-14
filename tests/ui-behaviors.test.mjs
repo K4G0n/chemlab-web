@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { labelLayout, normalSpawnCount, normalizedControlValue } from '../ui-behaviors.js';
+import { labelLayout, normalSpawnCount, normalizedControlValue, thermalZonesForTools } from '../ui-behaviors.js';
 
 test('normal-mode gas spawning reserves one conserved cloud deposit while quantum mode remains microscopic', () => {
   assert.equal(normalSpawnCount('normal', 'compound', { representation:'liquid', dropletCount:5 }), 1);
@@ -12,6 +12,20 @@ test('normal-mode gas spawning reserves one conserved cloud deposit while quantu
 test('an overlong formula moves outside the body in a high-contrast color', () => {
   assert.deepEqual(labelLayout(70, 74), { inside:false, color:'#e9f4ff' });
   assert.deepEqual(labelLayout(50, 74), { inside:true, color:'#08121c' });
+});
+
+test('powered thermal tools produce bounded local gas-field zones while inactive and unrelated tools do not', () => {
+  const zones = thermalZonesForTools([
+    { id:'heater', x:10, y:20, enabled:true },
+    { id:'cooler', x:40, y:50, enabled:true },
+    { id:'heater', x:70, y:80, enabled:false },
+    { id:'fan', x:90, y:100, enabled:true }
+  ]);
+
+  assert.deepEqual(zones, [
+    { x:10, y:20, radius:95, deltaK:70 },
+    { x:40, y:50, radius:95, deltaK:-55 }
+  ]);
 });
 
 test('typed condition values clamp to each control range and snap to its step', () => {

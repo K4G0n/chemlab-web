@@ -11,6 +11,16 @@ const AIR_MOLAR_MASS = 28.97;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const keyFor = (x, y) => `${x},${y}`;
 const parseKey = (key) => key.split(',').map(Number);
+function localTemperature(point, globalTemperatureK = 293, thermalZones = []) {
+  const base = clamp(Number(globalTemperatureK) || 293, 4, 1500);
+  const adjustment = thermalZones
+    .filter(zone => Number.isFinite(zone?.x) && Number.isFinite(zone?.y) && Number(zone?.radius) > 0 && Number.isFinite(Number(zone?.deltaK)))
+    .reduce((total, zone) => {
+      const dx = point.x - zone.x, dy = point.y - zone.y;
+      return dx * dx + dy * dy <= zone.radius * zone.radius ? total + Number(zone.deltaK) : total;
+    }, 0);
+  return clamp(base + adjustment, 4, 1500);
+}
 
 export function createEnvironment() {
   return { airEnabled:false, backgroundAirMoles:0, composition:{ ...AIR_COMPOSITION } };
@@ -128,12 +138,13 @@ export class GasField {
     return total > 0 ? { x:x / total, y:y / total } : null;
   }
 
-  inspectAtPoint(x, y) {
+  inspectAtPoint(x, y, { temperatureK=293, thermalZones=[] } = {}) {
     const cell = this.cellForPoint(x, y);
     const species = this.getCell(cell.x, cell.y);
     if (!species?.size) return null;
     const amounts = Object.fromEntries([...species].sort(([left], [right]) => left.localeCompare(right)));
-    return { cell, position:this.pointForCell(cell.x, cell.y), species:amounts, totalMoles:Object.values(amounts).reduce((total, amount) => total + amount, 0) };
+    const position = this.pointForCell(cell.x, cell.y);
+    return { cell, position, species:amounts, totalMoles:Object.values(amounts).reduce((total, amount) => total + amount, 0), globalTemperatureK:clamp(Number(temperatureK) || 293, 4, 1500), temperatureK:localTemperature(position, temperatureK, thermalZones) };
   }
 
   consumeWithinRadius(speciesId, centerX, centerY, radius, maximumAmount) {
@@ -158,7 +169,7 @@ export class GasField {
       .filter(([nx, ny]) => nx >= 0 && nx < this.columns && ny >= 0 && ny < this.rows);
   }
 
-  step({ dt, temperatureK=293, airEnabled=false, species={}, fans=[] }) {
+  step({ dt, temperatureK=293, airEnabled=false, species={}, fans=[], thermalZones=[] }) {
     const delta = new Map();
     const change = (x, y, id, amount) => {
       if (Math.abs(amount) <= 1e-15) return;
@@ -166,15 +177,16 @@ export class GasField {
       if (!delta.has(key)) delta.set(key, new Map());
       delta.get(key).set(id, (delta.get(key).get(id) || 0) + amount);
     };
-    const temperatureFactor = Math.sqrt(Math.max(4, temperatureK) / 293);
+
     const activeFans = fans.filter(fan => Number.isFinite(fan?.x) && Number.isFinite(fan?.y) && Number(fan?.radius) > 0 && Number.isFinite(fan?.velocity?.x) && Number.isFinite(fan?.velocity?.y));
 
     for (const [key, cell] of this.cells) {
       const [x, y] = parseKey(key);
       const neighbors = this.neighbors(x, y);
+      const cellTemperatureK = localTemperature(this.pointForCell(x, y), temperatureK, thermalZones);
       for (const [id, amount] of cell) {
         const profile = species[id] || {};
-        const diffusion = clamp(Number(profile.diffusion) || .08, 0, .24) * temperatureFactor;
+        const diffusion = clamp(Number(profile.diffusion) || .08, 0, .24) * Math.sqrt(cellTemperatureK / 293);
         const spread = Math.min(amount, amount * diffusion * Math.max(0, dt));
         if (spread > 0 && neighbors.length) {
           const share = spread / neighbors.length;
@@ -225,7 +237,7 @@ export class GasField {
   }
 }
 
-export function inspectGasAtPoint(field, x, y) {
+export function inspectGasAtPoint(field, x, y, conditions) {
   if (!(field instanceof GasField)) throw new TypeError('Gas inspection requires a GasField.');
-  return field.inspectAtPoint(x, y);
+  return field.inspectAtPoint(x, y, conditions);
 }

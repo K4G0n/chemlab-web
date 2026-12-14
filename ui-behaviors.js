@@ -11,6 +11,14 @@ export function labelLayout(textWidth, bodyWidth) {
     : { inside:true, color:'#08121c' };
 }
 
+export function thermalZonesForTools(tools, radius = 95) {
+  return (tools || []).flatMap(tool => {
+    if (!tool?.enabled || !Number.isFinite(tool.x) || !Number.isFinite(tool.y)) return [];
+    const deltaK = tool.id === 'heater' ? 70 : tool.id === 'cooler' ? -55 : 0;
+    return deltaK ? [{ x:tool.x, y:tool.y, radius, deltaK }] : [];
+  });
+}
+
 export function normalizedControlValue(rawValue, { min, max, step = 1, fallback = min }) {
   const parsed = Number(rawValue);
   if (!Number.isFinite(parsed)) return fallback;

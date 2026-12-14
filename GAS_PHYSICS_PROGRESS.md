@@ -6,7 +6,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Current phase
 
-**Phase 1 — atmosphere/environment foundation: first live slice complete.**
+**Phase 1 — atmosphere/environment foundation: local thermal-zone slice complete.**
 
 ## Completed evidence baseline
 
@@ -23,6 +23,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - [x] Add basic vacuum spreading and Air-enabled mass-dependent buoyancy in the field. Temperature scaling, atmospheric fan-drag attenuation, and enabled local fan advection are in the field model.
 - [x] Migrate save/load and HUD paths for the field and Air state. Inspector and direct manipulation for gas cells remain intentionally unavailable.
 - [x] Adapt normal-mode field gas reactions to consume overlapping cloud quantities exactly once. The first runtime slice handles data-backed binary gas + material-ledger rules, preserves non-reacting ledger components, creates tracked products, and writes ordinary notebook events. Trace overlaps below 0.010 mol stay inert to prevent a diffused tail from producing unbounded microscopic products.
+- [x] Add visible, transient local thermal zones for powered Heater and Cooling plates. A field-cell inspection now distinguishes tool-zone field temperature from the global condition, and the field uses that local value only to scale its educational diffusion approximation; no extra gas quantity is created, stored, or consumed.
 
 ## Validated gas count
 
@@ -34,6 +35,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 - Legacy normal-mode saves that used the prior four-circle gas representation now migrate each historical four-body spawn into one conserved 1.000 mol field sample when loaded. Quantum-mode and malformed legacy gas-body records are preserved rather than guessed.
 - Field gas has cell-level direct inspection but no physical dragging, freezing, deletion, or dedicated local-temperature control.
+- Thermal zones are derived from powered tool positions rather than stored as a separate thermal-energy ledger. They intentionally affect diffusion only; they do not yet model heat transport, local gas reactions, or phase transitions.
 - Only binary gas + material-ledger rules have been migrated in this first reaction slice; unary gas-field reactions and simultaneous multi-gas cloud reactions remain out of scope.
 - Compound gas molar masses have not yet been curated for Air buoyancy; element gases use parsed atomic masses.
 - The existing Matter gas contact paths still serve quantum-mode particles and legacy scenes.
@@ -155,7 +157,11 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - TDD RED: added a gas-field inspection test; it failed first because `inspectGasAtPoint` was not exported from `gas-field.js`.
 - TDD GREEN: normal-mode field cells now have a read-only inspection model that returns the stable cell coordinate, world position, all cell species, and the exact conserved total without mutating the field. Clicking a visible field cell renders that data in the Inspector and outlines the selected cell. Catalog selection remains independent, so repeated E-spawns still work.
 - Tests: focused `node --test tests/gas-field.test.mjs` passed (9 tests); full `node --test tests/*.test.mjs`, module-grammar syntax checks, and `git diff --check` passed. Browser verification used a fresh local origin: selected visible CO₂, spawned 1.000 mol with E, clicked the visible field cell, and observed an Inspector reading `0.540 mol` for the diffused selected cell while the CO₂ catalog item stayed selected. The visible **SAVE** snapshot retained one CO₂ field total of `0.9999999959238557` mol (floating-point equivalent of one mole), Air OFF, and no Matter gas body.
+- TDD RED: added a local thermal-zone field test; it failed because gas-cell inspection returned no local temperature. Added a thermal-tool zone test; it failed because `thermalZonesForTools` was not exported.
+- TDD GREEN: powered Heater and Cooling plates now map to bounded local field zones (+70 K and −55 K respectively). Field inspection reports both the actual tool-zone temperature and the global condition; the same local value scales the educational diffusion coefficient while molar quantity remains conserved. Inactive and unrelated tools create no thermal zones.
+- Tests: focused `node --test tests/gas-field.test.mjs tests/ui-behaviors.test.mjs` passed (14 tests); full `node --test tests/*.test.mjs` passed (189 tests). Module-grammar syntax checks for `game.js`, `gas-field.js`, and `ui-behaviors.js`, plus `git diff --check`, passed.
+- Browser on a fresh local origin: placed a Heater plate, deposited CO₂ within its settled 95-unit radius, and inspected the visible field cell. With the Heater ON, the Inspector showed `FIELD TEMP. 363 K` and `GLOBAL TEMP. 293 K`; after using the visible **TURN TOOL OFF** action and clicking the cell again, both read `293 K`. **SAVE** recorded Air OFF, one Heater body with `heaterOn:false`, and `1.9999999891721345 mol` total field gas from two deliberate 1.000-mol CO₂ spawns (floating-point equivalent of 2 mol).
 
 ## Exact next step
 
-The curated 100-gas target, normal-mode legacy save migration, and read-only field-cell inspection are complete. Preserve all three; the next separately scoped gas-field capability should be a safe local-temperature inspection/control design or one remaining explicitly defined legacy representation migration, not additional registry padding.
+The curated 100-gas target, normal-mode legacy save migration, cell inspection, and tool-zone temperature/diffusion slice are complete. Preserve all four; the next separately scoped gas-field capability should be a persistent, conserved local thermal-energy design (including defined reaction/phase semantics) or one remaining explicitly defined legacy representation migration, not additional registry padding.

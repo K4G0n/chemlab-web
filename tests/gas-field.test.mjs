@@ -122,11 +122,34 @@ test('field inspection reports a stable cell, world position, and all conserved 
     cell:{ x:1, y:1 },
     position:{ x:15, y:15 },
     species:{ CO2:.75, N2:.25 },
-    totalMoles:1
+    totalMoles:1,
+    globalTemperatureK:293,
+    temperatureK:293
   });
   assert.equal(field.totalMoles('CO2'), .75);
   assert.equal(field.totalMoles('N2'), .25);
   assert.equal(inspectGasAtPoint(field, 99, 99), null);
+});
+
+test('localized thermal zones are visible in gas inspection and change field diffusion without changing molar quantity', () => {
+  const thermalZones = [{ x:55, y:55, radius:30, deltaK:207 }];
+  const field = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });
+  const control = new GasField({ minX:0, minY:0, maxX:100, maxY:100, cellSize:10 });
+  field.deposit('He', 55, 55, 1);
+  control.deposit('He', 55, 55, 1);
+
+  const inspection = inspectGasAtPoint(field, 55, 55, { temperatureK:293, thermalZones });
+  assert.equal(inspection.temperatureK, 500);
+  assert.equal(inspection.globalTemperatureK, 293);
+
+  field.step({ dt:1, temperatureK:293, airEnabled:false, species:{ He:{ diffusion:.2 } }, thermalZones });
+  control.step({ dt:1, temperatureK:293, airEnabled:false, species:{ He:{ diffusion:.2 } } });
+
+  const heatedCenter = field.activeCells('He').find(cell => cell.x === 5 && cell.y === 5).amount;
+  const controlCenter = control.activeCells('He').find(cell => cell.x === 5 && cell.y === 5).amount;
+  assert.ok(heatedCenter < controlCenter);
+  assert.equal(Number(field.totalMoles('He').toFixed(12)), 1);
+  assert.equal(Number(control.totalMoles('He').toFixed(12)), 1);
 });
 
 test('legacy normal-mode four-circle gas spawns migrate into one conserved mole without retaining Matter bodies', () => {
