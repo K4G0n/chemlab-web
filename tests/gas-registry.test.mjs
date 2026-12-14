@@ -191,7 +191,7 @@ test('twelfth curated gas batch adds five distinct fluorinated and fluoroalkene 
 test('thirteenth curated gas batch adds five distinct cyclic and unsaturated hydrocarbons as source-backed field identities', () => {
   const batch = CURATED_ROOM_TEMPERATURE_GASES.slice(60, 65);
   assert.deepEqual(batch.map(gas => gas.id), ['allene', 'cycloC3H6', 'cycloC4H8', 'C4H6_1yne', 'C4H4_vinylacetylene']);
-  assert.equal(new Set(CURATED_ROOM_TEMPERATURE_GASES.map(gas => gas.id)).size, 65);
+  assert.equal(new Set(batch.map(gas => gas.id)).size, 5);
   for (const gas of batch) {
     assert.equal(gas.state, 'gas');
     assert.equal(gas.phaseLimitKind, 'normal boiling point');
@@ -219,4 +219,20 @@ test('curated gas profiles supply the field with source-backed molar mass and bo
 test('field profile prefers curated values while retaining existing catalog gas fallbacks', () => {
   assert.deepEqual(fieldGasProfile('Ar', { molarMass:999, diffusion:.01 }), { molarMass:39.948, diffusion:.16 });
   assert.deepEqual(fieldGasProfile('NO2', { molarMass:46.0055, diffusion:.11 }), { molarMass:46.0055, diffusion:.11 });
+});
+
+test('fourteenth curated gas batch adds five distinct source-backed halogenated gases as spawnable field identities', () => {
+  const batch = CURATED_ROOM_TEMPERATURE_GASES.slice(65, 70);
+  assert.deepEqual(batch.map(gas => gas.id), ['C2H2F2_11', 'C2ClF3', 'CBrF3', 'C2ClF5', 'CF3I']);
+  assert.equal(new Set(CURATED_ROOM_TEMPERATURE_GASES.map(gas => gas.id)).size, 70);
+  for (const gas of batch) {
+    assert.equal(gas.state, 'gas');
+    assert.equal(gas.phaseLimitKind, 'normal boiling point');
+    assert.ok(gas.phaseLimitK < 293, `${gas.id} must be gaseous at 293 K`);
+    assert.ok(gas.molarMass > 0);
+    assert.match(gas.source, /^https:\/\/webbook\.nist\.gov\//);
+    assert.equal(COMPOUNDS.find(compound => compound.id === gas.id)?.state, 'gas');
+  }
+  assert.equal(batch.find(gas => gas.id === 'C2H2F2_11').phaseLimitK, 190);
+  assert.equal(batch.find(gas => gas.id === 'CF3I').phaseLimitK, 250.6);
 });

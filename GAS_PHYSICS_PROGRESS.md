@@ -26,9 +26,9 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 
 ## Validated gas count
 
-- Researched: 65 / 100 for the new registry.
-- Implemented in the new system: 65 / 100.
-- Fully browser-tested in the new system: 65 / 100.
+- Researched: 70 / 100 for the new registry.
+- Implemented in the new system: 70 / 100.
+- Fully browser-tested in the new system: 70 / 100.
 
 ## Known legacy limitations
 
@@ -54,6 +54,7 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - NIST Chemistry WebBook phase data, eleventh volatile-fluorinated/branched-hydrocarbon batch: ethyl fluoride (CAS 353-36-6; normal boiling point 235.5 K), 1,1-difluoroethane (75-37-6; 248.45 K), trifluorochloromethane (75-72-9; 191.65 K), 1,1,1-trifluoroethane (420-46-2; 226.45 K), and neopentane (463-82-1; 282.6 ± 0.5 K). Every stated limit is below the sandbox's 293 K default. All five are explicit educational gas-field catalog identities with no preparation or handling guidance.
 - NIST Chemistry WebBook phase data, twelfth fluorinated/fluoroalkene batch: hexafluoroethane (CAS 76-16-4; normal boiling point 195 ± 2 K), octafluoropropane (76-19-7; 236.5 K), vinyl fluoride (75-02-5; 201 K), tetrafluoroethylene (116-14-3; 196.8 K), and hexafluoropropylene (116-15-4; 244 K). Every stated limit is below the sandbox's 293 K default. All five are explicit educational gas-field catalog identities with no preparation or handling guidance.
 - NIST Chemistry WebBook phase data, thirteenth cyclic/unsaturated-hydrocarbon batch: allene (CAS 463-49-0; normal boiling point 240 ± 2 K), cyclopropane (75-19-4; 240 ± 3 K), cyclobutane (287-23-0; 284 ± 5 K), 1-butyne (107-00-6; 283 ± 7 K), and vinylacetylene (689-97-4; 276.15 K). Every stated limit is below the sandbox's 293 K default. All five are explicit educational gas-field catalog identities with no preparation or handling guidance.
+- NIST Chemistry WebBook phase data, fourteenth halogenated-gas batch: 1,1-difluoroethene (CAS 75-38-7; normal boiling point 190 K), chlorotrifluoroethene (79-38-9; 244.8 K), bromotrifluoromethane (75-63-8; 215.3 K), chloropentafluoroethane (76-15-3; 235.2 K), and trifluoroiodomethane (2314-97-8; 250.6 K). Every stated normal boiling point is below the sandbox's 293 K default. All five are explicit educational gas-field catalog identities with no preparation or handling guidance.
 
 ## Latest verified batch
 
@@ -112,8 +113,12 @@ A conserved normal-mode gas field with an Air ON/OFF environment, migrated valid
 - TDD RED: added the thirteenth-batch registry/catalog test and ran it before implementation; it failed because registry positions 60–64 were empty. The first green focused run exposed the twelfth batch's stale whole-registry assertion, so it was narrowed to the five entries it owns before rerunning.
 - TDD GREEN: added NIST-backed allene, cyclopropane, cyclobutane, 1-butyne, and vinylacetylene profiles plus five explicit, single educational gas catalog records. Their bounded diffusion values remain simulation-only coefficients.
 - Tests: focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (22 tests); full `node --test tests/*.test.mjs` passed (178 tests). `node --check gas-registry.js`, `node --check chemistry.js`, `node --input-type=module --check < game.js`, `git diff --check`, and direct NIST phase-table checks for all five records passed.
-- Browser on a fresh local origin: all thirteenth-batch species were visible in the Compounds catalog, selected through the live UI, and spawned using cursor placement plus E in Normal Mode. Save recorded Air OFF, `0` Matter bodies, 504 diffusing field cells, and conserved field amounts of allene `0.9999999752836679`, cyclopropane `0.9999999765887091`, cyclobutane `0.9999999791847637`, 1-butyne `0.9999999791847636`, and vinylacetylene `0.9999999798536805` mol (`4.999999890095585` total; floating-point equivalents of five 1 mol spawns).
+- Browser on a fresh local origin: all thirteenth-batch species were visible in the Compounds catalog, selected through the live UI, and spawned using cursor placement plus E in Normal Mode. The HUD reached `5.000 mol GAS`; Save recorded Air OFF, `0` Matter bodies, 504 diffusing field cells, and conserved field amounts of allene `0.9999999752836679`, cyclopropane `0.9999999765887091`, cyclobutane `0.9999999791847637`, 1-butyne `0.9999999791847636`, and vinylacetylene `0.9999999798536805` mol (`4.999999890095585` total; floating-point equivalents of five 1 mol spawns).
+- TDD RED: added the fourteenth-batch registry/catalog test and ran it before implementation; it failed with the requested registry slice empty. The first green run exposed the thirteenth batch's stale full-registry count assertion, so it was narrowed to the five entries that it owns before rerunning.
+- TDD GREEN: added NIST-backed 1,1-difluoroethene, chlorotrifluoroethene, bromotrifluoromethane, chloropentafluoroethane, and trifluoroiodomethane profiles plus five explicit, single educational gas catalog records. Their diffusion values remain bounded simulation-only coefficients.
+- Tests: focused `node --test tests/gas-registry.test.mjs tests/gas-field.test.mjs` passed (23 tests); full `node --test tests/*.test.mjs` passed (179 tests). `node --check gas-registry.js`, `node --check chemistry.js`, `node --input-type=module --check < game.js`, and `git diff --check` passed.
+- Browser on a fresh local origin: all fourteenth-batch species were visible in the Compounds catalog, selected through the live UI, and spawned using cursor placement plus E in Normal Mode. The HUD reached `5.000 mol GAS`; Save recorded Air OFF, `0` Matter bodies, and conserved field amounts of 1,1-difluoroethene `0.999999999978779`, chlorotrifluoroethene `0.9999999999853952`, bromotrifluoromethane `0.9999999999963`, chloropentafluoroethane `1.0000000000000004`, and trifluoroiodomethane `1` mol (`4.999999999960474` total; floating-point equivalents of five 1 mol spawns).
 
 ## Exact next step
 
-Curate a fourteenth source-backed batch of five unique room-temperature gas species, adding an explicit catalog record only where no valid non-duplicated identity exists, then repeat the registry, field-profile, and browser-spawn checks before increasing the count.
+Curate a fifteenth source-backed batch of five unique room-temperature gas species, adding an explicit catalog record only where no valid non-duplicated identity exists, then repeat the registry, field-profile, and browser-spawn checks before increasing the count.
