@@ -681,3 +681,13 @@ test('dimethyl ether retains its source-bounded liquid-vapor Antoine segment ins
     source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C115106&Mask=4&Type=ANTOINE&Plot=on'
   }]);
 });
+
+test('vinyl chloride retains its source-bounded liquid-vapor Antoine segment instead of only a one-atmosphere threshold', () => {
+  const vinylChloride = gasRegistryProfile('CH2CHCl');
+
+  assert.deepEqual(vinylChloride.phaseBoundaries, [{
+    kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[165.3,259.4],
+    A:3.98598, B:892.757, C:-35.051,
+    source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C75014&Mask=4&Type=ANTOINE&Plot=on'
+  }]);
+});
