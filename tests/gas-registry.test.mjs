@@ -546,3 +546,20 @@ test('ethene retains its source-bounded liquid-vapor Antoine segment instead of 
     source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C74851&Mask=4&Type=ANTOINE&Plot=on'
   }]);
 });
+
+test('ethane retains its two source-bounded liquid-vapor Antoine segments instead of only a one-atmosphere threshold', () => {
+  const ethane = gasRegistryProfile('C2H6');
+
+  assert.deepEqual(ethane.phaseBoundaries, [
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[91.33,144.13],
+      A:4.50706, B:791.3, C:-6.422,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C74840&Mask=4&Type=ANTOINE&Plot=on'
+    },
+    {
+      kind:'liquid-vapor', model:'Antoine', pressureUnit:'bar', temperatureRangeK:[135.74,199.91],
+      A:3.93835, B:659.739, C:-16.719,
+      source:'https://webbook.nist.gov/cgi/cbook.cgi?ID=C74840&Mask=4&Type=ANTOINE&Plot=on'
+    }
+  ]);
+});
